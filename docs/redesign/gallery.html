@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhoneBox Fluent 2 gallery</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    :root { --gallery-base: var(--mica); --gallery-layer: var(--layer); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--gallery-base); color: var(--text-primary); font-family: var(--font-family); }
+    .gallery-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+    .gallery-nav { position: sticky; top: 0; height: 100vh; padding: 24px 16px; border-right: 1px solid var(--stroke); background: var(--gallery-base); }
+    .gallery-brand { display: flex; align-items: center; gap: 8px; height: 32px; font-weight: 600; }
+    .gallery-nav nav { display: grid; gap: 4px; margin-top: 24px; }
+    .gallery-nav a { min-height: 32px; display: flex; align-items: center; border-radius: var(--radius-control); color: var(--text-secondary); text-decoration: none; padding: 0 12px; }
+    .gallery-nav a:hover { background: var(--control-hover); color: var(--text-primary); }
+    .gallery-content { min-width: 0; margin: 16px; background: var(--gallery-layer); border: 1px solid var(--stroke); border-radius: var(--radius-card) var(--radius-card) 0 0; padding: 32px; }
+    .gallery-top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-bottom: 32px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: var(--title-large-size); line-height: var(--title-large-line); font-weight: 600; }
+    h2 { font-size: var(--subtitle-size); line-height: var(--subtitle-line); font-weight: 600; }
+    h3 { font-size: var(--body-large-size); line-height: var(--body-large-line); font-weight: 600; }
+    .section { margin-top: 40px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .sample { min-height: 96px; border: 1px solid var(--stroke); border-radius: var(--radius-card); background: var(--card); box-shadow: var(--shadow-2); padding: 16px; }
+    .sample strong { display: block; margin-bottom: 8px; }
+    .swatch { height: 64px; margin-bottom: 12px; border-radius: 4px; border: 1px solid var(--stroke); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .type-caption { font-size: var(--caption-size); line-height: var(--caption-line); }
+    .type-body { font-size: var(--body-size); line-height: var(--body-line); }
+    .type-body-large { font-size: var(--body-large-size); line-height: var(--body-large-line); }
+    .type-subtitle { font-size: var(--subtitle-size); line-height: var(--subtitle-line); font-weight: 600; }
+    .type-title { font-size: var(--title-size); line-height: var(--title-line); font-weight: 600; }
+    .type-title-large { font-size: var(--title-large-size); line-height: var(--title-large-line); font-weight: 600; }
+    .spacing-demo { display: grid; grid-template-columns: repeat(9, minmax(24px, 1fr)); gap: 8px; }
+    .space-bar { height: 24px; background: var(--control-fill); border: 1px solid var(--stroke); }
+    .elevation-card { min-height: 96px; border: 1px solid var(--stroke); border-radius: var(--radius-card); background: var(--card); padding: 16px; }
+    .toolbar { display: flex; align-items: center; gap: 8px; }
+    .theme-switch { display: inline-flex; }
+    .theme-switch button { min-height: 32px; border: 1px solid var(--stroke); background: var(--control-fill); color: var(--text-primary); padding: 0 12px; }
+    .theme-switch button:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+    .theme-switch button:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+    .theme-switch button[aria-selected="true"] { background: var(--accent); color: var(--accent-foreground); border-color: var(--accent); }
+    @media (max-width: 780px) {
+      .gallery-shell { grid-template-columns: 1fr; }
+      .gallery-nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--stroke); }
+      .gallery-nav nav { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .gallery-content { margin: 0; border-radius: 0; border-left: 0; border-right: 0; padding: 24px 16px; }
+      h1 { font-size: var(--title-size); line-height: var(--title-line); }
+      .spacing-demo { grid-template-columns: repeat(3, minmax(24px,1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="gallery-shell">
+    <aside class="gallery-nav">
+      <div class="gallery-brand">PhoneBox design</div>
+      <nav aria-label="Gallery sections">
+        <a href="#materials">Materials</a>
+        <a href="#type">Type</a>
+        <a href="#controls">Controls</a>
+        <a href="#states">States</a>
+        <a href="#spacing">Spacing</a>
+      </nav>
+    </aside>
+    <main class="gallery-content">
+      <div class="gallery-top">
+        <h1>Fluent 2 gallery</h1>
+        <div class="theme-switch" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="light" aria-selected="true">Light</button>
+          <button type="button" data-theme-choice="dark" aria-selected="false">Dark</button>
+          <button type="button" data-theme-choice="system" aria-selected="false">System</button>
+        </div>
+      </div>
+
+      <section class="section" id="materials">
+        <h2>Materials</h2>
+        <div class="grid">
+          <div class="base sample"><strong>Base / Mica</strong><span class="type-caption">Flat app background</span></div>
+          <div class="layer sample"><strong>Layer</strong><span class="type-caption">Content surface</span></div>
+          <div class="card sample"><strong>Card</strong><span class="type-caption">Grouped content</span></div>
+          <div class="acrylic sample"><strong>Acrylic</strong><span class="type-caption">Transient surface</span></div>
+          <div class="smoke sample" style="min-height:96px"><strong>Smoke</strong><span class="type-caption">Dialog scrim</span></div>
+        </div>
+      </section>
+
+      <section class="section" id="type">
+        <h2>Typography</h2>
+        <div class="grid">
+          <div class="sample"><strong class="type-caption">Caption</strong><code>12 / 16</code></div>
+          <div class="sample"><strong class="type-body">Body</strong><code>14 / 20</code></div>
+          <div class="sample"><strong class="type-body-large">Body Large</strong><code>18 / 24</code></div>
+          <div class="sample"><strong class="type-subtitle">Subtitle</strong><code>20 / 28 / 600</code></div>
+          <div class="sample"><strong class="type-title">Title</strong><code>28 / 36 / 600</code></div>
+          <div class="sample"><strong class="type-title-large">Title Large</strong><code>40 / 52 / 600</code></div>
+        </div>
+      </section>
+
+      <section class="section" id="controls">
+        <h2>Controls</h2>
+        <div class="row">
+          <button class="pb-button" type="button">Standard</button>
+          <button class="pb-button accent" type="button">Accent</button>
+          <button class="pb-button subtle" type="button">Subtle</button>
+          <button class="pb-button" type="button" disabled>Disabled</button>
+          <button class="pb-icon-button" type="button" aria-label="More">More</button>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <input class="pb-input" aria-label="Text input" value="Text input">
+          <select class="pb-select" aria-label="Select"><option>Select</option></select>
+          <label><input class="pb-checkbox" type="checkbox" checked> Checked</label>
+          <span class="pb-switch on" role="switch" aria-checked="true"></span>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <div class="pb-segmented" role="tablist" aria-label="Segments">
+            <button type="button" aria-selected="true">One</button>
+            <button type="button" aria-selected="false">Two</button>
+            <button type="button" aria-selected="false">Three</button>
+          </div>
+          <button class="pb-chip" type="button" aria-selected="true">Selected chip</button>
+          <button class="pb-chip" type="button" aria-selected="false">Chip</button>
+          <a class="pb-link" href="#controls">Link</a>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <div class="pb-infobar"><span>Information message</span><button class="pb-button subtle" type="button">Dismiss</button></div>
+          <div class="pb-tooltip">This is a concise tooltip.</div>
+        </div>
+      </section>
+
+      <section class="section" id="states">
+        <h2>States and elevation</h2>
+        <div class="grid">
+          <div class="elevation-card" style="box-shadow:var(--shadow-2)"><strong>Fluent 2</strong><code>shadow-2</code></div>
+          <div class="elevation-card" style="box-shadow:var(--shadow-8)"><strong>Fluent 8</strong><code>shadow-8</code></div>
+          <div class="elevation-card" style="box-shadow:var(--shadow-16)"><strong>Fluent 16</strong><code>shadow-16</code></div>
+          <div class="elevation-card" style="box-shadow:var(--shadow-64)"><strong>Fluent 64</strong><code>shadow-64</code></div>
+        </div>
+      </section>
+
+      <section class="section" id="spacing">
+        <h2>Spacing and radii</h2>
+        <div class="spacing-demo">
+          <div class="space-bar" style="width:4px"></div>
+          <div class="space-bar" style="width:8px"></div>
+          <div class="space-bar" style="width:12px"></div>
+          <div class="space-bar" style="width:16px"></div>
+          <div class="space-bar" style="width:24px"></div>
+          <div class="space-bar" style="width:32px"></div>
+          <div class="space-bar" style="width:40px"></div>
+          <div class="space-bar" style="width:48px"></div>
+          <div class="space-bar" style="width:64px"></div>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <div class="sample" style="width:96px;border-radius:4px">4 px</div>
+          <div class="sample" style="width:96px;border-radius:8px">8 px</div>
+          <div class="sample" style="width:96px;border-radius:999px">Full</div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+      button.onclick = () => {
+        const theme = button.getAttribute("data-theme-choice");
+        document.documentElement.setAttribute("data-theme", theme);
+        document.querySelectorAll("[data-theme-choice]").forEach((item) => item.setAttribute("aria-selected", item === button ? "true" : "false"));
+      };
+    });
+  </script>
+</body>
+</html>
