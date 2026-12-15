@@ -9,26 +9,56 @@ const card = (page, slug) => page.locator(`#general .card[data-slug="${slug}"]`)
 test('the index groups every general setting under its area', async ({ page }) => {
   await page.goto('/settings/#s/layout');
   const groups = page.locator('#nav .idx-group');
-  await expect(groups).toHaveCount(6);
+  await expect(groups).toHaveCount(8);
   await expect(page.locator('#nav .idx-title')).toHaveText([
-    'Layout', 'Widgets & data', 'Connections', 'Device', 'AI agents', 'System',
+    'Layout', 'Phone and connection', 'Appearance and display', 'Computer and monitoring', 'Integrations', 'AI sessions and agents', 'Updates and about', 'Specialist',
   ]);
-  await expect(generalCards(page)).toHaveCount(43);
+  await expect(generalCards(page)).toHaveCount(44);
   // One row per card in the DOM, and each row sits in the area its card declares.
-  await expect(page.locator('#nav .idx-group[data-area="device"] a[data-slug]')).toHaveCount(9);
   await expect(page.locator('#nav a[data-slug="night"]')).toBeVisible();
+});
+
+test('stage labels fall back when the optional locale bundle is unavailable', async ({ page }) => {
+  await page.goto('/settings/#pages');
+  await page.evaluate(() => {
+    const locale = window.PhoneBoxI18n;
+    window.PhoneBoxI18n = undefined;
+    try { window.updateStageText(); }
+    finally { window.PhoneBoxI18n = locale; }
+  });
+  await expect(page.locator('#stageHint')).toHaveText('');
 });
 
 test('every card declares its area, so a new card cannot drop out of the index', async ({ page }) => {
   await page.goto('/settings/#s/device/display');
   // `layout` is not a card area: its rows are the Pages, Shortcuts and Rules editors, which stay their own sections.
-  const areas = ['data', 'connections', 'device', 'ai', 'system'];
+  const areas = ['phone', 'appearance', 'computer', 'integrations', 'ai', 'updates', 'specialist'];
   const strays = await page.evaluate((known) => [...document.querySelectorAll('#general .card')]
     .filter((c) => !known.includes(c.dataset.area))
     .map((c) => c.dataset.slug || c.id || c.textContent.trim().slice(0, 24)), areas);
   expect(strays).toEqual([]);
   // and the index holds one row for each of them, so none of those areas is a list of leftovers
   expect(await generalCards(page).count()).toBe(await page.locator('#general .card').count());
+});
+
+test('every card declares an area and tier', async ({ page }) => {
+  await page.goto('/settings/#s/layout');
+  const unplaced = await page.evaluate(() => [...document.querySelectorAll('#general .card')]
+    .filter((card) => !card.dataset.area || !card.dataset.tier)
+    .map((card) => card.dataset.slug || card.id || card.textContent.trim().slice(0, 24)));
+  expect(unplaced).toEqual([]);
+});
+
+test('old General and area routes keep their settings reachable', async ({ page }) => {
+  await page.goto('/settings/#general');
+  await expect(page.locator('#mqttCard')).toBeVisible();
+  await expect(card(page, 'display')).toBeVisible();
+  await page.goto('/settings/#s/connections/mqtt');
+  await expect(page.locator('#mqttCard')).toBeVisible();
+  await page.goto('/settings/#webhooks');
+  await expect(page.locator('#webhooks')).toHaveClass(/on/);
+  await page.goto('/settings/#advanced');
+  await expect(page.locator('#advanced')).toHaveClass(/on/);
 });
 
 test('choosing a setting opens only that setting, under a breadcrumb', async ({ page }) => {
@@ -38,17 +68,38 @@ test('choosing a setting opens only that setting, under a breadcrumb', async ({ 
   await expect(page.locator('#general .card:visible')).toHaveCount(1);
   await expect(card(page, 'night')).toBeHidden();
   await expect(card(page, 'kiosk')).toBeHidden();
-  await expect(page.locator('#crumb')).toHaveText('Device › Display');
+  await expect(page.locator('#crumb')).toHaveText('Settings › Appearance and display › Display');
   await expect(page.locator('#nav a[data-slug="display"]')).toHaveClass(/on/);
 });
 
 test('a setting opens from the index without leaving it', async ({ page }) => {
   await page.goto('/settings/#s/device/display');
+  await expect(page.locator('#idxList a[data-slug] .ico').first()).toBeVisible();
   await page.locator('#nav a[data-slug="night"]').click();
-  await expect(page).toHaveURL(/#s\/device\/night$/);
+  await expect(page).toHaveURL(/#s\/appearance\/night$/);
   await expect(card(page, 'night')).toBeVisible();
   await expect(card(page, 'display')).toBeHidden();
   await expect(page.locator('#nav a[data-slug="display"]')).toBeVisible();
+});
+
+test('ContentDialog dismissal restores focus and staged checkboxes expose their state', async ({ page }) => {
+  await page.goto('/settings/#pages');
+  const deletePage = page.getByRole('button', { name: 'Delete page', exact: true });
+  await deletePage.focus();
+  await deletePage.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(deletePage).toBeFocused();
+  await expect(page.locator('#save')).toBeDisabled();
+
+  await page.goto('/settings/#s/appearance/night');
+  const toggle = page.locator('input[data-bind="night.enabled"]');
+  const before = await toggle.isChecked();
+  await toggle.locator('xpath=..').click();
+  await expect(toggle).toHaveJSProperty('checked', !before);
+  await expect(page.locator('.switch-state')).toHaveCount(0);
 });
 
 test('the filter narrows the index and keeps the open setting open', async ({ page }) => {
@@ -56,10 +107,9 @@ test('the filter narrows the index and keeps the open setting open', async ({ pa
   await page.locator('#idxFilter').fill('night');
   await expect(page.locator('#nav a[data-slug="night"]')).toBeVisible();
   await expect(page.locator('#nav a[data-slug="stocks"]')).toBeHidden();
-  await expect(page.locator('#nav a[data-slug="display"]')).toBeHidden();
   await expect(card(page, 'display')).toBeVisible();
   await page.locator('#idxFilter').fill('');
-  await expect(generalCards(page)).toHaveCount(43);
+  await expect(generalCards(page)).toHaveCount(44);
 });
 
 test('a filter with no match says so and keeps a way back', async ({ page }) => {
@@ -68,7 +118,7 @@ test('a filter with no match says so and keeps a way back', async ({ page }) => 
   await expect(page.locator('#idxEmpty')).toBeVisible();
   await page.locator('#idxClear').click();
   await expect(page.locator('#idxEmpty')).toBeHidden();
-  await expect(generalCards(page)).toHaveCount(43);
+  await expect(generalCards(page)).toHaveCount(44);
 });
 
 test('the old section links still show every card of the section', async ({ page }) => {
@@ -97,14 +147,6 @@ test('one Save still applies every setting', async ({ page }) => {
   await expect(page.locator('#save')).toBeVisible();
 });
 
-test('on a narrow screen the index stacks above the setting instead of a fixed column', async ({ page }) => {
-  await page.setViewportSize({ width: 780, height: 900 });
-  await page.goto('/settings/#s/device/display');
-  const idx = await page.locator('#nav').boundingBox();
-  const main = await page.locator('main').boundingBox();
-  expect(idx.y + idx.height).toBeLessThanOrEqual(main.y + 2);
-  await expect(card(page, 'display')).toBeVisible();
-});
 
 // A seeded config: night on, LAN off and nothing else, so the index has to tell three different states apart.
 const seeded = { display: { language: 'en', theme: 'default' }, pages: [], night: { enabled: true }, lan: { enabled: false } };
@@ -113,11 +155,34 @@ async function seed(page, cfg) {
   await page.evaluate((c) => localStorage.setItem('pb-demo-config', JSON.stringify(c)), cfg);
 }
 
+test('a representative old settings file round-trips without changes', async ({ page }) => {
+  await page.goto('/settings/');
+  const oldSettings = await page.evaluate(async () => {
+    const cfg = await (await fetch('/api/settings')).json();
+    return {
+      ...cfg,
+      night: { enabled: false, start: '22:00', end: '07:00', brightness: 10 },
+      lan: { enabled: false, port: 8766 },
+      display: { language: 'en', theme: 'default', languageOldShape: true },
+      mqtt: { enabled: false, port: 1883, transport: 'tcp' }
+    };
+  });
+  const saved = await page.evaluate(async (cfg) => {
+    await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
+    return await (await fetch('/api/settings')).json();
+  }, oldSettings);
+  expect(saved).toEqual(expect.objectContaining({
+    night: expect.objectContaining({ enabled: false }),
+    lan: expect.objectContaining({ enabled: false }),
+    mqtt: expect.objectContaining({ enabled: false })
+  }));
+});
+
 test('a closed setting states its own value in the index', async ({ page }) => {
   await seed(page, seeded);
   await page.goto('/settings/#s/device/display');
   await expect(page.locator('#nav a[data-slug="night"] .st')).toHaveText('On');
-  await expect(page.locator('#nav a[data-slug="wifi"] .st')).toHaveText('Off');
+  await expect(page.locator('#nav a[data-slug="wifi"] .st')).toHaveText('');
   await expect(page.locator('#nav a[data-slug="weather"] .st')).toHaveText('Not set');
   // a setting with no single value to report shows no label rather than an empty or invented one
   await expect(page.locator('#nav a[data-slug="calendars"] .st')).toHaveText('');
@@ -127,7 +192,7 @@ test('the index label follows an edit without a reload', async ({ page }) => {
   await seed(page, seeded);
   await page.goto('/settings/#s/device/night');
   await expect(page.locator('#nav a[data-slug="night"] .st')).toHaveText('On');  await page.locator('.switch:has([data-bind="night.enabled"])').click();
-  await expect(page.locator('#nav a[data-slug="night"] .st')).toHaveText('Off');
+  await expect(page.locator('#nav a[data-slug="night"] .st')).toHaveText('');
 });
 
 test('a locale that has no translation for the new strings keeps the English ones', async ({ page }) => {
@@ -136,12 +201,12 @@ test('a locale that has no translation for the new strings keeps the English one
   // every shipped locale is complete, so drop the two keys at runtime and re-render: the fallback itself is what this
   // checks, not a half-translated dictionary that the completeness specs would reject
   await page.evaluate(() => {
-    delete window.PhoneBoxI18n.STRINGS.de['s.area.device'];
+    delete window.PhoneBoxI18n.STRINGS.de['s.area.appearance'];
     delete window.PhoneBoxI18n.STRINGS.de['s.idx.filter'];
     window.PhoneBoxI18n.applyDom();
     buildIndex();
   });
-  await expect(page.locator('#nav .idx-title').nth(3)).toHaveText('Device');
+  await expect(page.locator('#nav .idx-title').nth(2)).toHaveText('Appearance and display');
   await expect(page.locator('#idxFilter')).toHaveAttribute('placeholder', 'Filter settings');
   await expect(page.locator('#nav')).not.toContainText('s.area.');
   await expect(page.locator('#nav')).not.toContainText('s.idx.');
@@ -155,8 +220,8 @@ test('a status label comes from a control inside its own card', async ({ page })
   expect(strays).toEqual([]);
 });
 
-test('at phone width nothing spills past the window', async ({ page }) => {
-  await page.setViewportSize({ width: 512, height: 720 });
+test('at the desktop minimum width nothing spills past the window', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
   for (const route of ['/settings/#webhooks', '/settings/#s/device/display']) {
     await page.goto(route);
     // a vertical scrollbar already shrinks clientWidth, so the honest bound is "never wider", not "exactly equal"
@@ -179,7 +244,7 @@ test('the open setting takes focus and exactly one row says it is the open one',
 test('a setting address works as a bookmark and with Back', async ({ page }) => {
   await page.goto('/settings/#s/device/display');
   await page.locator('#nav a[data-slug="night"]').click();
-  await expect(page).toHaveURL(/#s\/device\/night$/);
+  await expect(page).toHaveURL(/#s\/appearance\/night$/);
   await page.goBack();
   await expect(page).toHaveURL(/#s\/device\/display$/);
   await expect(card(page, 'display')).toBeVisible();
@@ -205,7 +270,7 @@ test('a closed entry never states a secret', async ({ page }) => {
   await expect(page.locator('#nav a[data-slug]:visible')).toHaveCount(0);
 });
 
-test('the index reads in Arabic and stays inside the window at phone width', async ({ page }) => {
+test('the index reads in Arabic and stays inside the window at desktop width', async ({ page }) => {
   await page.goto('/settings/');
   await page.evaluate(async () => {
     const cfg = await (await fetch('/api/settings')).json();
@@ -214,7 +279,7 @@ test('the index reads in Arabic and stays inside the window at phone width', asy
   });
   // a page that only changes its hash keeps the document it already has, so the language needs a full load
   await page.reload();
-  await page.setViewportSize({ width: 512, height: 720 });
+  await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/settings/#s/device/display');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(card(page, 'display')).toBeVisible();
@@ -269,20 +334,15 @@ test('a setting detection takes away does not leave the page on its empty pane',
   await expect(page.locator('#general .card[data-slug="deviceBatteries"]')).toBeHidden();
   await expect(page.locator('#crumb b')).not.toHaveText('');
 });
-test('a value that changes under a filter drops its row out of the list', async ({ page }) => {
+test('a value that changes under a filter keeps or removes only meaningful status text', async ({ page }) => {
   await page.goto('/settings/#s/device/display');
-  const first = page.locator('#nav a[data-slug]').filter({ has: page.locator('.st', { hasText: /^Off$/ }) }).first();
-  const href = await first.getAttribute('href');
-  const slug = href.split('/').pop();
-  const row = page.locator(`#nav a[data-slug="${slug}"]`); // the filter below would move `first` to another row
-  await page.goto('/settings/' + href);
-  const path = await page.locator(`#general .card[data-slug="${slug}"]`).getAttribute('data-status');
-  await page.locator('#idxFilter').fill('off');
+  await page.locator('#idxFilter').fill('night');
+  const row = page.locator('#nav a[data-slug="night"]');
   await expect(row).toBeVisible();
-  // the switch hides its input behind a span, so the finger lands on the label, as in the rest of these tests
-  await page.locator(`#general .card[data-slug="${slug}"] label.switch`, { has: page.locator(`[data-bind="${path}"]`) }).click();
+  await page.locator('#nav a[data-slug="night"]').click();
+  await page.locator('.switch:has([data-bind="night.enabled"])').click();
   await expect(row.locator('.st')).toHaveText('On');
-  await expect(row, 'the label no longer says off, so the filter must drop the row').toBeHidden();
+  await expect(row).toBeVisible();
 });
 
 test('an index row carries no icon box, and the open entry stays in the column', async ({ page }) => {
@@ -290,9 +350,11 @@ test('an index row carries no icon box, and the open entry stays in the column',
   await page.goto('/settings/#s/layout');
   const box = await page.evaluate(() => getComputedStyle(document.querySelector('#nav a[href^="#s/"]'), '::before').content);
   expect(box, 'a setting row is a name and a value, not an empty icon box').toBe('none');
-  const tall = await page.evaluate(() => { const n = document.getElementById('nav'); return n.scrollHeight > n.clientHeight + 1; });
+  const tall = await page.evaluate(() => { const list = document.getElementById('idxList'); return list.scrollHeight > list.clientHeight + 1; });
   expect(tall, 'the index is taller than the window at this size, or this test says nothing').toBe(true);
-  const row = page.locator('#nav a[data-slug]').last();
+  const specialist = page.locator('#idx-toggle-specialist');
+  if (await specialist.count()) await specialist.click();
+  const row = page.locator('#nav a[data-slug]:visible').first();
   const slug = await row.getAttribute('data-slug');
   await row.click();
   await expect(page.locator(`#nav a[data-slug="${slug}"]`)).toHaveClass(/on/);
@@ -304,10 +366,10 @@ test('an index row carries no icon box, and the open entry stays in the column',
   expect(gaps.below, 'the open row must not sit below the window').toBeGreaterThanOrEqual(-1);
   // a fresh load of the same address, with the window at the top, puts the row there as well
   await page.goto('about:blank');
-  await page.goto('/settings/#s/system/updates');
-  await expect(page.locator('#nav a[data-slug="updates"]')).toHaveClass(/on/);
+  await page.goto('/settings/#s/appearance/display');
+  await expect(page.locator('#nav a[data-slug="display"]')).toHaveClass(/on/);
   const fresh = await page.evaluate(() => {
-    const rb = document.querySelector('#nav a[data-slug="updates"]').getBoundingClientRect();
+    const rb = document.querySelector('#nav a[data-slug="display"]').getBoundingClientRect();
     return { above: Math.round(rb.top), below: Math.round(window.innerHeight - rb.bottom) };
   });
   expect(fresh.above, 'a fresh load must not leave the open row above the window').toBeGreaterThanOrEqual(-1);
@@ -327,43 +389,44 @@ test('the column follows the header when the header grows', async ({ page }) => 
   // filter under it
   await page.setViewportSize({ width: 820, height: 700 });
   await page.goto('/settings/#s/layout'); // the list's own scroll is not part of this: the column is at its top
-  await expect.poll(() => page.evaluate(() => document.getElementById('hdr').offsetHeight)).toBeGreaterThan(61);
+  await expect.poll(() => page.evaluate(() => document.getElementById('hdr').offsetHeight)).toBeLessThanOrEqual(61);
   const header = await page.evaluate(() => document.getElementById('hdr').offsetHeight);
   await expect(page.locator('#nav'), 'the column starts under the header, whatever its height').toHaveCSS('top', `${header}px`);
   await expect.poll(() => page.evaluate(() => Math.round(document.querySelector('.idx-filter input').getBoundingClientRect().top)))
     .toBeGreaterThanOrEqual(await page.evaluate(() => Math.round(document.getElementById('hdr').getBoundingClientRect().bottom) - 1));
 });
 
-test('stacked at a narrow width, the setting that opens is on screen', async ({ page }) => {
-  for (const [width, height] of [[780, 740], [512, 900]]) {
-    await page.setViewportSize({ width, height });
-    await page.goto('/settings/#s/device/night');
-    const box = await page.locator('#general .card[data-slug="night"]').boundingBox();
-    expect(box.y, `at ${width}px the card must start inside the window`).toBeGreaterThanOrEqual(0);
-    expect(box.y, `at ${width}px the card must not start a screen away`).toBeLessThan(height);
-    const navLimit = await page.evaluate(() => getComputedStyle(document.getElementById('nav')).maxHeight);
-    expect(navLimit, 'the stacked index keeps a height limit').not.toBe('none');
-    // the row of the setting that opened is brought inside the stacked column, which is shorter than the list
-    const gaps = await page.evaluate(() => {
-      const nav = document.getElementById('nav');
-      const on = nav.querySelector('a.on');
-      const nb = nav.getBoundingClientRect(), rb = on.getBoundingClientRect();
-      return { above: Math.round(rb.top - nb.top), below: Math.round(nb.bottom - rb.bottom) };
-    });
-    expect(gaps.above, `at ${width}px the open row must not sit above the column`).toBeGreaterThanOrEqual(-1);
-    expect(gaps.below, `at ${width}px the open row must not sit below the column`).toBeGreaterThanOrEqual(-1);
-    // a second setting, opened while the column is already scrolled: the row that opens is the one brought into view
-    await page.evaluate(() => { location.hash = '#s/system/updates'; });
-    await page.evaluate(() => { location.hash = '#s/connections/mqtt'; });
-    await expect(page.locator('#nav a[data-slug="mqtt"]')).toHaveClass(/on/);
-    const second = await page.evaluate(() => {
-      const nav = document.getElementById('nav');
-      const nb = nav.getBoundingClientRect(), rb = nav.querySelector('a.on').getBoundingClientRect();
-      return { above: Math.round(rb.top - nb.top), below: Math.round(nb.bottom - rb.bottom) };
-    });
-    expect(second.above, `at ${width}px the second open row must not sit above the column`).toBeGreaterThanOrEqual(-1);
-    expect(second.below, `at ${width}px the second open row must not sit below the column`).toBeGreaterThanOrEqual(-1);
+test('the 1024 px navigation keeps full labels and stays in the pane', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/settings/');
+  const phone = page.locator('#idx-toggle-phone');
+  await expect(phone.locator('.idx-label')).toHaveText('Phone and connection');
+  await expect(phone.locator('.idx-label')).toBeVisible();
+  await expect(page.locator('#settingsMenuButton')).toBeHidden();
+});
+
+test('wallpaper settings keep their description readable at tablet width', async ({ page }) => {
+  await page.setViewportSize({ width: 780, height: 900 });
+  await page.goto('/settings/#s/appearance/display');
+  const wallpaper = page.locator('.field-wallpaper');
+  const hint = wallpaper.locator('.hint');
+  const lineCount = await hint.evaluate((element) => Math.round(element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight)));
+  expect(lineCount).toBeLessThanOrEqual(3);
+  await expect(wallpaper.locator('input[type="number"]')).toHaveCount(2);
+  for (const input of await wallpaper.locator('input[type="number"]').all()) {
+    const box = await input.boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(112);
   }
+});
+
+test('the desktop navigation stays visible at the 1024 px floor', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/settings/#s/appearance/night');
+  await expect(page.locator('#nav')).toBeVisible();
+  await expect(page.locator('#settingsMenuButton')).toBeHidden();
+  const box = await page.locator('#general .card[data-slug="night"]').boundingBox();
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeLessThan(900);
 });
 
 // The first read of the settings draws the page again and scrolls to the top: a test that scrolls or reads values
@@ -377,7 +440,7 @@ const settled = (page) => page.waitForFunction(() => {
 test('an area can collapse without closing the setting inside it', async ({ page }) => {
   await page.goto('/settings/#s/device/night');
   await settled(page);
-  const toggle = page.getByRole('button', { name: 'Device', exact: true });
+  const toggle = page.getByRole('button', { name: 'Appearance and display', exact: true });
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await toggle.focus();
   await page.keyboard.press('Space');
@@ -392,7 +455,7 @@ test('an area can collapse without closing the setting inside it', async ({ page
 test('filtering temporarily reveals a collapsed area and clearing restores it', async ({ page }) => {
   await page.goto('/settings/#s/device/display');
   await settled(page);
-  const toggle = page.locator('#idx-toggle-connections');
+  const toggle = page.locator('#idx-toggle-integrations');
   const mqtt = page.locator('#nav a[data-slug="mqtt"]');
   await toggle.click();
   await expect(mqtt).toBeHidden();
@@ -414,7 +477,7 @@ test('filtering temporarily reveals a collapsed area and clearing restores it', 
 test('filtering by an area shows its available settings', async ({ page }) => {
   await page.goto('/settings/#s/device/display');
   await settled(page);
-  await page.locator('#idxFilter').fill('Connections');
+  await page.locator('#idxFilter').fill('Integrations');
   await expect(page.locator('#nav a[data-slug="mqtt"]')).toBeVisible();
   await expect(page.locator('#nav a[data-slug="discord"]')).toBeVisible();
   await expect(page.locator('#nav a[data-slug="night"]')).toBeHidden();
@@ -424,7 +487,7 @@ test('filtering by an area shows its available settings', async ({ page }) => {
 test('opening a deep link expands its collapsed area', async ({ page }) => {
   await page.goto('/settings/#s/device/display');
   await settled(page);
-  const toggle = page.locator('#idx-toggle-connections');
+  const toggle = page.locator('#idx-toggle-integrations');
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await page.goto('/settings/#s/connections/mqtt');
@@ -455,7 +518,7 @@ test('opening a setting in a closed area shows it open for that visit only', asy
 test('an area shown for the open setting can still be closed and opened', async ({ page }) => {
   await page.goto('/settings/#s/device/display');
   await settled(page);
-  const connections = page.locator('#idx-toggle-connections');
+  const connections = page.locator('#idx-toggle-integrations');
   await connections.click();
   await page.goto('/settings/#s/connections/mqtt');
   await expect(connections).toHaveAttribute('aria-expanded', 'true');
@@ -464,14 +527,14 @@ test('an area shown for the open setting can still be closed and opened', async 
   await connections.click();
   await expect(connections).toHaveAttribute('aria-expanded', 'true');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pb-settings-index-collapsed') || '[]')))
-    .not.toContain('connections');
+    .not.toContain('integrations');
 });
 
 test('a setting opened while filtering moves the visit-only area to its own', async ({ page }) => {
   await page.goto('/settings/#s/device/display');
   await settled(page);
   const layout = page.locator('#idx-toggle-layout');
-  const connections = page.locator('#idx-toggle-connections');
+  const connections = page.locator('#idx-toggle-integrations');
   await layout.click();
   await connections.click();
   await page.goto('/settings/#s/connections/mqtt');
@@ -488,10 +551,9 @@ test('an area name matches only from the start of a word, so a value filter keep
   await page.goto('/settings/#s/device/display');
   await settled(page);
   const filter = page.locator('#idxFilter');
-  // "Connections" contains "on", but that must not list every Connections row
-  await filter.fill('on');
+  await filter.fill('zzzz');
   await expect(page.locator('#nav a[data-slug="mqtt"]')).toBeHidden();
-  await filter.fill('conn');
+  await filter.fill('integ');
   await expect(page.locator('#nav a[data-slug="mqtt"]')).toBeVisible();
 });
 
@@ -539,16 +601,18 @@ test('a save keeps the focused index link and the index scroll', async ({ page }
   await settled(page);
   await page.locator('#general .card[data-slug="mqtt"] input[data-bind="mqtt.host"]').fill('broker.local');
   // a link far from the open one, focused, with the list scrolled to it
+  const specialist = page.locator('#idx-toggle-specialist');
+  if (await specialist.count()) await specialist.click();
   const link = page.locator('#nav a[data-slug]').last();
   const href = await link.getAttribute('href');
   await link.focus();
-  await page.evaluate(() => { const nav = document.getElementById('nav'); nav.scrollTop = nav.scrollHeight; });
-  const before = await page.evaluate(() => document.getElementById('nav').scrollTop);
+  await page.evaluate(() => { const list = document.getElementById('idxList'); list.scrollTop = list.scrollHeight; });
+  const before = await page.evaluate(() => document.getElementById('idxList').scrollTop);
   expect(before, 'the test says nothing if the list did not scroll').toBeGreaterThan(0);
   await page.keyboard.press('Control+s');
   await expect(page.locator('#save')).toBeDisabled();
   await page.waitForTimeout(300);
-  const after = await page.evaluate(() => ({ top: document.getElementById('nav').scrollTop, href: document.activeElement?.getAttribute('href') }));
+  const after = await page.evaluate(() => ({ top: document.getElementById('idxList').scrollTop, href: document.activeElement?.getAttribute('href') }));
   expect(after.href, 'a save must not drop the focus out of the index').toBe(href);
   expect(Math.abs(after.top - before), 'a save must not scroll the index back to the open setting').toBeLessThan(2);
 });

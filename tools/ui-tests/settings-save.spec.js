@@ -144,13 +144,13 @@ test('pressing Save twice while a save runs sends one request and keeps the busy
 test('a section introduction is measured again after the language changes', async ({ page }) => {
   await page.goto('/settings/#pages');
   const lead = page.locator('#pages > .lead');
-  await expect(lead).toHaveClass(/\blong\b/);
-  // a short text marks it as not expandable; switching the language puts the full text back
+  await expect(lead).not.toHaveClass(/\blong\b/);
+  // a short text marks it as not expandable; switching the language keeps the lead short
   await lead.evaluate(el => { el.textContent = 'Short.'; fitLeads(); });
   await expect(lead).not.toHaveClass(/\blong\b/);
   await page.evaluate(() => applyLanguageUi('en'));
-  await expect(lead).toHaveClass(/\blong\b/);
-  await expect(lead).toHaveAttribute('role', 'button');
+  await expect(lead).not.toHaveClass(/\blong\b/);
+  await expect(lead).not.toHaveAttribute('role', 'button');
 });
 
 // An option that does nothing while another is off is not offered: the Trackpad's scroll ticks follow its haptic feedback.

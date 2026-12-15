@@ -120,7 +120,7 @@ test('the card is translated (German)', async ({ page }) => {
   await expect(page.locator('#mqttEnabledLabel')).toHaveText('Mit einem MQTT-Broker verbinden');
   await expect(page.locator('#mqttPasswordRemove')).toBeHidden();
   await expect(page.locator('#mqttCard label[data-i18n="s.mqtt.subs"]')).toHaveText('Abonnements');
-  await expect(page.locator('#mqttSubAdd')).toHaveText('＋ Abonnement hinzufügen');
+  await expect(page.locator('#mqttSubAdd')).toHaveText('Abonnement hinzufügen');
 });
 
 test('the subscriptions are rows that can be edited, added and removed', async ({ page }) => {

@@ -17,6 +17,13 @@ async function openSettings(page, section, language = 'ar') {
   await expect(page.locator('html')).toHaveAttribute('lang', language);
 }
 
+async function chooseSettingsAction(page, key) {
+  const label = await page.evaluate((translationKey) => window.PhoneBoxI18n.t(translationKey), key);
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: label, exact: true }).click();
+}
+
 test('widget catalog keeps fixed icon spacing in Arabic and preserves the English layout', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 740 });
   await openSettings(page, 'pages');
@@ -68,14 +75,24 @@ test('Arabic rule presets and Webhooks examples preserve their technical values'
   await expect(page.locator('#webhooks h3').first()).toHaveText('اختبار خطافات الويب');
   await expect(page.locator('#whItems')).toContainText('temperature');
   await expect(page.locator('#whItems bdi').first()).toHaveCSS('direction', 'ltr');
-  page.once('dialog', dialog => dialog.accept());
   await page.locator('#whClear').click();
+  await chooseSettingsAction(page, 's.dialog.deleteAll');
   await expect(page.locator('#whItems')).toContainText('لم تُرسل أي قيم بعد');
   await page.locator('#whPush').click();
   await expect(page.locator('#whItems')).toContainText('demo');
-  page.once('dialog', dialog => dialog.accept());
   await page.locator('#whClear').click();
+  await chooseSettingsAction(page, 's.dialog.deleteAll');
   await expect(page.locator('#whItems')).toContainText('لم تُرسل أي قيم بعد');
+});
+
+test('Arabic staged checkbox keeps its accessible state in the control', async ({ page }) => {
+  await openSettings(page, 'general');
+  const toggle = page.locator('input[data-bind="night.enabled"]');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  const before = await toggle.isChecked();
+  await toggle.locator('xpath=..').click();
+  await expect(toggle).toHaveJSProperty('checked', !before);
+  await expect(page.locator('.switch-state')).toHaveCount(0);
 });
 
 test('General keeps the pairing prerequisite and uses physical slider direction', async ({ page }) => {
@@ -123,8 +140,8 @@ test('Advanced JSON has LTR editing, scroll and unchanged Arabic string values',
   cfg.weather.city = 'مدينة تجريبية';
   const chooser = page.waitForEvent('filechooser');
   await page.locator('#uploadJson').click();
-  page.once('dialog', dialog => dialog.accept());
   await (await chooser).setFiles({ name: 'demo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(cfg)) });
+  await chooseSettingsAction(page, 's.adv.applyJson');
   await expect(page.locator('#jsonErr')).toBeEmpty();
   await expect(editor).toHaveValue(/مدينة تجريبية/);
   await page.locator('#save').click();
