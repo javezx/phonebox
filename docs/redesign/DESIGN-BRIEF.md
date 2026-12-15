@@ -8,9 +8,7 @@ PhoneBox should use 12 px/16 px structure around controls and 24 px/32 px struct
 
 ### Search and overlays
 
-Search is a direct CommandBar input with a focused Flyout below it. Recent and result rows use a history/search icon, title, muted context, and a restrained remove or overflow action. The overlay keeps the page behind it visible but subordinate.
-
-For PhoneBox, this applies to templates and widgets and to settings filtering. Acrylic is limited to this dropdown and fixed command surfaces, with a solid fallback.
+The landing page has no search by decision. Acrylic remains limited to transient surfaces and the settings page's own filtering UI.
 
 ### Settings
 
@@ -30,7 +28,6 @@ Running or waiting items use a compact status cue. One large primary item can re
 
 ### Bottom actions
 
-The reference's persistent bottom bar is useful for a primary command. It is not a media player concept. PhoneBox can use it for install commands and OS selection, reserving bottom space so it does not cover the footer or code-signing policy.
 
 ## Fluent and Mica for a website
 
@@ -39,7 +36,7 @@ Real Mica is a desktop compositor treatment that samples the wallpaper and respo
 - **Mica base:** `#1c1c1c` dark or `#f3f3f3` light.
 - **Layer:** `#202020` dark or `#ffffff` light.
 - **Card:** a low-opacity translucent fill plus a 1 px stroke and Fluent 2 elevation.
-- **Acrylic:** limited to search Flyouts, menus, and fixed install surfaces. Unsupported browsers receive a solid tinted surface.
+- **Acrylic:** limited to search Flyouts and menus. Unsupported browsers receive a solid tinted surface.
 - **Smoke:** overlays use a 30 to 40 percent scrim, a solid 8 px dialog surface, and Fluent 64 elevation.
 
 ## Page layouts
@@ -47,11 +44,10 @@ Real Mica is a desktop compositor treatment that samples the wallpaper and respo
 ### Landing
 
 - Mica app background with a slim 48 px top app bar.
-- A 64 px compact left NavigationView rail on wide screens, with a 3 px accent indicator.
-- Below 780 px, the rail becomes a bottom tab bar.
-- The content area is a Layer with an 8 px top corner at the rail boundary.
+- A full-width content Layer below the top app bar.
+- Desktop section links in the app bar; below 780 px, a menu button opens a native dialog.
 - A left-aligned two-column hero: live product copy and actions on the left, the 780 x 360 panel on a flat Layer with a stroke and Fluent 8 elevation on the right.
-- Template card carousels, dense widget list, Acrylic install bar, and full-width platform/security/install/FAQ sections.
+- Template card carousels, dense widget list, and focused document sections.
 
 ### Settings
 
@@ -70,12 +66,10 @@ Real Mica is a desktop compositor treatment that samples the wallpaper and respo
 
 | Reference idea | Landing | Settings | Phone panel |
 |---|---|---|---|
-| Search with recents | Template/widget search with local recents | Existing setting filter and indexed navigation | Existing widget surfaces only |
 | Chips | Widget category filters | Compact setting filters/modes | Optional focus/filter controls in Studio |
 | Card carousel | Template preview cards | Template/preset gallery | Opt-in Studio card layout |
 | Dense list grid | Widget catalog | Indexed setting and content rows | Process/list widgets |
-| Bottom bar | Install command and OS switcher | Existing save/action patterns | Existing page/navigation bar only |
-| Icon rail | Landing NavigationView | Existing settings navigation | Existing page navigation |
+| Bottom bar | Removed; download actions stay in app bar and hero | Existing save/action patterns | Existing page/navigation bar only |
 | Two-pane settings | Not a marketing card layout | Navigation pane plus breadcrumb/content | Not a website pattern |
 | Theme gallery | Template appearance choices | Theme/preset/appearance pickers | Opt-in theme/preset chooser |
 | Focus view | Emphasize the live demo or one reading only if useful | Selected settings pane | Quota/metric/countdown/approval focus |
@@ -144,6 +138,13 @@ Use `"Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "He
 
 All motion becomes instant under `prefers-reduced-motion`.
 
+## Cross-browser plan
+
+- Keep the Chromium project and existing suite unchanged.
+- Run shared landing, gallery, and icon checks in Firefox and WebKit.
+- Verify console and network cleanliness, 360 px overflow, inline SVG icon rendering, and favicon decoding.
+- Add `-webkit-backdrop-filter` beside standard `backdrop-filter` declarations and preserve a solid fallback.
+
 ## Will not look generated
 
 | Avoid item | Specific alternative |
@@ -163,8 +164,5 @@ All motion becomes instant under `prefers-reduced-motion`.
 ## Open questions
 
 1. Should the landing hero use the light-first or dark-first visual by default?
-2. Should search recents be browser-local only, or omitted entirely?
-3. Should the fixed install bar remain across the landing page or appear after Install enters view?
 4. Should icons be licensed/vendored from Microsoft or drawn locally?
 5. Is the opt-in phone panel Studio theme in scope?
-6. Should search share one result dropdown for templates and widgets or use separate sections?

@@ -2,6 +2,7 @@
 :root,
 :root[data-theme="system"],
 :root[data-theme="light"] {
+  color-scheme: light;
   --mica: #f3f3f3;
   --layer: #ffffff;
   --card: rgba(255,255,255,.70);
@@ -62,6 +63,8 @@
   --ease-state: cubic-bezier(.33,0,.67,1);
   --ease-enter: cubic-bezier(.1,.9,.2,1);
   --ease-exit: cubic-bezier(.9,.1,1,.2);
+  --feature-image-max-height: 380px;
+  --feature-image-mobile-max-height: 280px;
   --control-height: 32px;
 }
 

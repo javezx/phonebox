@@ -24,6 +24,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         '.json': 'application/json',
     }
 
+    def do_GET(self):
+        if self.path.startswith('/agent/api/art'):
+            import base64
+            data = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gJ/lc9mWQAAAABJRU5ErkJggg==')
+            self.send_response(200)
+            self.send_header('Content-Type', 'image/png')
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        super().do_GET()
+
 
 class Server(http.server.ThreadingHTTPServer):
     # socketserver's default listen backlog is 5. The panel loads dozens of modules at once and the suite runs several

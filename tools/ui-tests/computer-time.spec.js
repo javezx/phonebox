@@ -8,6 +8,12 @@ const config = (options = {}, computerTime = { enabled: true, idleMin: 5, ignore
   pages: [{ id: 'one', title: 'One', widgets: [{ id: 'ct', type: 'computer-time', x: 0, y: 0, ...size, options }] }],
 });
 
+async function chooseConfirmation(page, label) {
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: label, exact: true }).click();
+}
+
 async function open(page, cfg, path = '/panel/') {
   await page.goto(path);
   await page.evaluate((c) => { localStorage.clear(); localStorage.setItem('pb-demo-config', JSON.stringify(c)); }, cfg);
@@ -129,11 +135,11 @@ test('Settings: a click on a recorded app ignores it, the list is saved, and Cle
   await page.locator('#computerTimeIdle').fill('20');
   await page.locator('#save').click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).computerTime)).toEqual({ enabled: true, idleMin: 20, ignore: ['slack', 'Spotify'] });
-  page.once('dialog', (d) => d.dismiss());
   await page.locator('#computerTimeClear').click();
+  await chooseConfirmation(page, 'Cancel');
   await expect(apps.first()).toContainText('Visual Studio Code');
-  page.once('dialog', (d) => d.accept());
   await page.locator('#computerTimeClear').click();
+  await chooseConfirmation(page, 'Clear');
   await expect(page.locator('#computerTimeApps')).toHaveText('Nothing recorded yet');
   await expect(page.locator('#computerTimeClear')).toBeDisabled();
 });
@@ -170,8 +176,8 @@ test('Settings: a focused app keeps the focus when the times change, and a list 
   await page.evaluate(() => { window.ctHold = true; });
   await page.waitForFunction(() => window.ctRelease);
   await page.evaluate(() => { window.ctList = []; });
-  page.once('dialog', (d) => d.accept());
   await page.locator('#computerTimeClear').click();
+  await chooseConfirmation(page, 'Clear');
   await expect(page.locator('#computerTimeApps')).toHaveText('Nothing recorded yet');
   // at once after the old answer: the next look would hide an old list that came back
   expect(await page.evaluate(async () => { window.ctRelease(); await new Promise((r) => setTimeout(r, 50)); return document.getElementById('computerTimeApps').textContent; })).toBe('Nothing recorded yet');

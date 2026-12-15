@@ -61,13 +61,19 @@ def webhook(method, path, body):
 
 
 TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
-         '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.ttf': 'font/ttf'}
+         '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.ttf': 'font/ttf'}
 
 
 def static(path):
     """Maps a URL path to (content type, bytes) like tools/pages/build.py lays out the site, or None."""
     if path in ('/', '/index.html'): return 'text/html', site.landing_html().encode()
+    if path in ('/pair/', '/pair/index.html'): return 'text/html', (PAGES / 'pair.html').read_text(encoding='utf-8').encode()
+    if path == '/fluent-icons.svg': return 'image/svg+xml', (ROOT / 'docs' / 'redesign' / 'fluent-icons.svg').read_bytes()
     if path == '/demo.js': return 'text/javascript', (PAGES / 'demo.js').read_bytes()
+    if path.startswith('/assets/'):
+        name = path[len('/assets/'):]
+        if name in site.LANDING_ASSETS:
+            return 'image/jpeg', (PAGES / 'assets' / name).read_bytes()
     if path in ('/widgets.json', '/templates.json'): return 'application/json', (site.AGENT / path[1:]).read_bytes()
     if path == '/favicon.ico': return 'image/x-icon', (site.AGENT / 'phonebox.ico').read_bytes()
     if path in ('/panel/', '/panel/index.html'): return 'text/html', site.panel_html(relay=True).encode()

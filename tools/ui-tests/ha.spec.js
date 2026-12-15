@@ -55,22 +55,22 @@ test('the settings editor lists, edits, reorders and removes entities', async ({
   await expect(rows).toHaveCount(2); // started from the entity text
   await expect(page.locator('datalist option')).not.toHaveCount(0);
   await rows.nth(0).getByRole('button', { name: 'Pick icon' }).click();
-  await page.locator('.ha-row .emojis button[data-emoji="💡"]').click();
-  await expect(rows.nth(0).locator('input[placeholder="Icon"]')).toHaveValue('💡');
-  await rows.nth(1).locator('input[placeholder="Icon"]').fill('🌡️');
+  await rows.nth(0).locator('.emojis button[data-icon="lightbulb"]').click();
+  await expect(rows.nth(0).locator('.icon-input')).toHaveValue('lightbulb');
+  await rows.nth(1).getByRole('button', { name: 'Pick icon' }).click();
+  await rows.nth(1).locator('.emojis button[data-icon="thermometer"]').click();
   await expect(page.locator('#inspector')).not.toContainText('null');
   await rows.nth(1).getByRole('button', { name: 'Pick icon' }).click();
   await page.locator('#inspector').screenshot({ path: 'test-results/ha-editor.png' });
-  await rows.nth(1).getByRole('button', { name: 'Close' }).click();
   await rows.nth(0).getByLabel('Show name').uncheck();
-  await rows.nth(1).getByRole('button', { name: '▲' }).click();
-  await page.getByRole('button', { name: '＋ Add entity' }).click();
+  await rows.nth(1).getByRole('button', { name: 'Move up' }).click();
+  await page.getByRole('button', { name: 'Add entity' }).click();
   await page.locator('.ha-row').nth(2).locator('input[placeholder="light.desk"]').fill('switch.coffee');
-  await page.locator('.ha-row').nth(0).getByRole('button', { name: '✕' }).click();
+  await page.locator('.ha-row').nth(0).getByRole('button', { name: 'Remove' }).click();
   await expect(page.locator('.ha-row')).toHaveCount(2);
   await page.locator('#save').click();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).pages[0].widgets[0].options.items);
-  expect(saved).toEqual([{ id: 'light.desk', icon: '💡', showName: false, control: true }, { id: 'switch.coffee', control: true }]); // the temperature row was moved up, then removed
+  expect(saved).toEqual([{ id: 'light.desk', icon: 'lightbulb', showName: false, control: true }, { id: 'switch.coffee', control: true }]); // the temperature row was moved up, then removed
   expect(errors).toEqual([]);
 });
 
@@ -78,8 +78,8 @@ test('removing every row of an old widget does not bring the entity text back', 
   await page.setViewportSize({ width: 1280, height: 860 });
   await open(page, '/settings/#pages', { control: true, entities: 'light.desk, sensor.office_temperature' });
   await page.locator('#canvas .wb').first().click();
-  await page.locator('.ha-row').nth(0).getByRole('button', { name: '✕' }).click();
-  await page.locator('.ha-row').nth(0).getByRole('button', { name: '✕' }).click();
+  await page.locator('.ha-row').nth(0).getByRole('button', { name: 'Remove' }).click();
+  await page.locator('.ha-row').nth(0).getByRole('button', { name: 'Remove' }).click();
   await expect(page.locator('.ha-row')).toHaveCount(0);
   await page.locator('#save').click();
   const o = await page.evaluate(() => JSON.parse(localStorage.getItem('pb-demo-config')).pages[0].widgets[0].options);

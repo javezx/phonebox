@@ -1,0 +1,18 @@
+Read AGENTS.md first and follow it strictly. Do a quality pass across all three surfaces, then a hard polish audit. Fix what you find; do not just report it.
+
+**Motion.** Short, subtle transitions using only the shared duration and easing tokens: chip and button state, row hover, carousel scroll, search flyout open and close, gallery selection, dialog and scrim, nav indicator. Hover is a fill change, never a scale or lift. Everything becomes instant under `prefers-reduced-motion`.
+
+**Accessibility.** Visible focus on every interactive element; correct names and roles for icon-only buttons; `aria-pressed`, `aria-current`, `aria-expanded` where used; the search flyout is a labelled combobox/listbox; all text at least 4.5:1 and UI boundaries at least 3:1 in both themes, including text over acrylic (measure it against the worst case behind it); touch targets of at least 40 px on narrow widths (landing, pair and panel only; the settings page is pointer-only, with 32 px controls and 24 px as the hard minimum); a skip link on the landing page; headings in a sensible order; no single-character keyboard shortcut exists (WCAG 2.1.4); a sticky app bar or command bar never hides the focused element (set `scroll-padding`); the landing and pair pages work at a 320 px viewport, every page works at 200 percent text size (the settings page at its 1024 px floor), without clipping or two-direction scrolling, and text-spacing changes do not clip content; under `forced-colors: active` (test with Playwright's `page.emulateMedia({ forcedColors: 'active' })` in Chromium) and `prefers-reduced-transparency: reduce` every surface still has visible borders, focus and selection, and acrylic is solid. Run an automated scan with axe-core (`@axe-core/playwright`) on each page and fix what it reports; add `@axe-core/playwright` as a dev dependency under `tools/ui-tests` (it is the industry-standard engine, also used by Lighthouse) and list it in the final report.
+
+**i18n and RTL.** No hard-coded strings; add every new English string to the locale sync (`tools/sync-locales.py`) so the 24 languages and `i18n-coverage.spec.js` stay green. Use logical properties everywhere; mirror chevrons, the rail, the carousel direction, the nav indicator and the breadcrumb separators; check the settings page and the landing page in Arabic.
+
+**Polish audit against the avoid list.** Run these checks and fix every hit:
+
+1. Search all three surfaces for `gradient`, `box-shadow` values not from the elevation tokens, `backdrop-filter` outside acrylic surfaces, `!important`, raw hex or rgb values outside the token block, border radii not on the radius scale, and `999px`, `99px` or `50%` radii used on anything other than switches, filter chips and avatars, and any leftover `.pill` class or status capsule (the phone status pill must be gone).
+2. Search for emoji and Unicode symbol characters in markup, strings and scripts.
+3. Use Playwright's CSS coverage on each page and delete rules that never match. No dead CSS from the old design may remain.
+4. Search the copy for hype words and exclamation marks, and check every factual claim against the README or docs.
+5. Run the cross-browser spec in Chromium, Firefox and WebKit on the landing, pair and settings pages, open the Firefox and WebKit screenshots, and fix anything that differs from Chromium (blur fallbacks, scroll-snap, `details` markers, form control rendering, font fallback).
+6. Open the screenshots from the loop next to the four reference screenshots and the Fluent brief. For each surface, write the three weakest visual problems (spacing rhythm, hierarchy, alignment, density, empty space, inconsistent states) and fix them. Repeat once.
+
+List anything you could not verify.

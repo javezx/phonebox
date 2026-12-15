@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WWW = ROOT / 'android' / 'app' / 'src' / 'main' / 'assets' / 'www'
 AGENT = ROOT / 'agent' / 'PhoneBox.Agent'
 PAGES = Path(__file__).resolve().parent
+LANDING_ASSETS = ('ai-sessions-focuswork.jpg',)
 
 
 def version():
@@ -51,6 +52,16 @@ def build(out):
     (out / 'panel').mkdir(parents=True)
     (out / 'settings').mkdir()
     shutil.copy(PAGES / 'demo.js', out / 'demo.js')
+    assets = out / 'assets'
+    assets.mkdir()
+    for name in LANDING_ASSETS:
+        shutil.copy(PAGES / 'assets' / name, assets / name)
+    shutil.copy(ROOT / 'docs' / 'redesign' / 'fluent-icons.svg', out / 'fluent-icons.svg')
+    redesign = out / 'redesign'
+    redesign.mkdir()
+    shutil.copy(ROOT / 'docs' / 'redesign' / 'fluent-icons.svg', redesign / 'fluent-icons.svg')
+    for name in ('gallery.html', 'icons.html', 'tokens.css'):
+        shutil.copy(ROOT / 'docs' / 'redesign' / name, redesign / name)
     (out / 'index.html').write_text(landing_html(), encoding='utf-8')
     for name in ('widgets.json', 'templates.json'): shutil.copy(AGENT / name, out / name)
     shutil.copy(AGENT / 'phonebox.ico', out / 'favicon.ico')

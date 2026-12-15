@@ -1,92 +1,427 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="system">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1c1c" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Pair PhoneBox</title>
-<link rel="icon" href="../favicon.ico">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<script>
+try { document.documentElement.setAttribute('data-theme', localStorage.getItem('phonebox-redesign-theme') || 'system'); } catch (_) {}
+</script>
 <style>
-:root { --bg: #07090d; --panel: #10141b; --line: #232a35; --text: #eef2f6; --muted: #8a94a3; --accent: #2dd4bf; --warn: #f59e0b; color-scheme: dark; }
-* { box-sizing: border-box; margin: 0; }
-body { background: var(--bg); color: var(--text); font: 16px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh; }
-.wrap { max-width: 520px; margin: 0 auto; padding: 32px 16px; }
-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-header img { width: 32px; height: 32px; }
-h1 { font-size: 20px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
-.card h2 { font-size: 17px; margin-bottom: 6px; }
-.muted { color: var(--muted); font-size: 14px; }
-.btn { display: block; text-align: center; text-decoration: none; font-weight: 600; border-radius: 12px; padding: 14px; margin-top: 14px; }
-.primary { background: var(--accent); color: #062b26; }
-.secondary { border: 1px solid var(--line); color: var(--text); }
-.warn { color: var(--warn); }
-code { font-size: 13px; }
+/* tokens:start */
+:root,
+:root[data-theme="system"],
+:root[data-theme="light"] {
+  color-scheme: light;
+  --mica: #f3f3f3;
+  --layer: #ffffff;
+  --card: rgba(255,255,255,.70);
+  --control-fill: rgba(0,0,0,.02);
+  --control-hover: rgba(0,0,0,.04);
+  --control-pressed: rgba(0,0,0,.025);
+  --stroke: rgba(0,0,0,.058);
+  --text-primary: rgba(0,0,0,.90);
+  --text-secondary: rgba(0,0,0,.61);
+  --text-tertiary: rgba(0,0,0,.45);
+  --text-disabled: rgba(0,0,0,.36);
+  --accent: #0067c0;
+  --accent-hover: #005a9e;
+  --accent-pressed: #004578;
+  --accent-foreground: #ffffff;
+  --danger: #c42b1c;
+  --success: #0f7b0f;
+  --warning: #9d5d00;
+  --font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Roboto", "Helvetica Neue", sans-serif;
+  --font-code: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --caption-size: 12px;
+  --caption-line: 16px;
+  --body-size: 14px;
+  --body-line: 20px;
+  --body-large-size: 18px;
+  --body-large-line: 24px;
+  --subtitle-size: 20px;
+  --subtitle-line: 28px;
+  --title-size: 28px;
+  --title-line: 36px;
+  --title-large-size: 40px;
+  --title-large-line: 52px;
+  --display-size: 68px;
+  --display-line: 92px;
+  --radius-control: 4px;
+  --radius-card: 8px;
+  --radius-flyout: 8px;
+  --radius-dialog: 8px;
+  --radius-full: 999px;
+  --stroke-width: 1px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --shadow-2: 0 0 2px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.08);
+  --shadow-8: 0 0 2px rgba(0,0,0,.12), 0 8px 16px rgba(0,0,0,.14);
+  --shadow-16: 0 0 2px rgba(0,0,0,.16), 0 16px 28px rgba(0,0,0,.18);
+  --shadow-64: 0 0 2px rgba(0,0,0,.24), 0 64px 128px rgba(0,0,0,.32);
+  --blur-acrylic: 30px;
+  --saturate-acrylic: 125%;
+  --motion-state: 125ms;
+  --motion-surface: 225ms;
+  --ease-state: cubic-bezier(.33,0,.67,1);
+  --ease-enter: cubic-bezier(.1,.9,.2,1);
+  --ease-exit: cubic-bezier(.9,.1,1,.2);
+  --feature-image-max-height: 380px;
+  --feature-image-mobile-max-height: 280px;
+  --control-height: 32px;
+}
+
+:root[data-theme="dark"] {
+  --mica: #1c1c1c;
+  --layer: #202020;
+  --card: rgba(255,255,255,.05);
+  --control-fill: rgba(255,255,255,.06);
+  --control-hover: rgba(255,255,255,.084);
+  --control-pressed: rgba(255,255,255,.033);
+  --stroke: rgba(255,255,255,.07);
+  --text-primary: rgba(255,255,255,1);
+  --text-secondary: rgba(255,255,255,.79);
+  --text-tertiary: rgba(255,255,255,.55);
+  --text-disabled: rgba(255,255,255,.36);
+  --accent: #60cdff;
+  --accent-hover: #66d9ff;
+  --accent-pressed: #4bb8e8;
+  --accent-foreground: #000000;
+  --danger: #ff99a4;
+  --success: #6ccb5f;
+  --warning: #fce100;
+  --shadow-2: 0 0 2px rgba(0,0,0,.32), 0 1px 2px rgba(0,0,0,.28);
+  --shadow-8: 0 0 2px rgba(0,0,0,.36), 0 8px 16px rgba(0,0,0,.44);
+  --shadow-16: 0 0 2px rgba(0,0,0,.40), 0 16px 28px rgba(0,0,0,.52);
+  --shadow-64: 0 0 2px rgba(0,0,0,.48), 0 64px 128px rgba(0,0,0,.64);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --mica: #1c1c1c;
+    --layer: #202020;
+    --card: rgba(255,255,255,.05);
+    --control-fill: rgba(255,255,255,.06);
+    --control-hover: rgba(255,255,255,.084);
+    --control-pressed: rgba(255,255,255,.033);
+    --stroke: rgba(255,255,255,.07);
+    --text-primary: rgba(255,255,255,1);
+    --text-secondary: rgba(255,255,255,.79);
+    --text-tertiary: rgba(255,255,255,.55);
+    --text-disabled: rgba(255,255,255,.36);
+    --accent: #60cdff;
+    --accent-hover: #66d9ff;
+    --accent-pressed: #4bb8e8;
+    --accent-foreground: #000000;
+    --danger: #ff99a4;
+    --success: #6ccb5f;
+    --warning: #fce100;
+    --shadow-2: 0 0 2px rgba(0,0,0,.32), 0 1px 2px rgba(0,0,0,.28);
+    --shadow-8: 0 0 2px rgba(0,0,0,.36), 0 8px 16px rgba(0,0,0,.44);
+    --shadow-16: 0 0 2px rgba(0,0,0,.40), 0 16px 28px rgba(0,0,0,.52);
+    --shadow-64: 0 0 2px rgba(0,0,0,.48), 0 64px 128px rgba(0,0,0,.64);
+    color-scheme: dark;
+  }
+}
+
+.base { background: var(--mica); color: var(--text-primary); }
+.layer { background: var(--layer); border: var(--stroke-width) solid var(--stroke); }
+.card { background: var(--card); border: var(--stroke-width) solid var(--stroke); box-shadow: var(--shadow-2); }
+.acrylic { background: rgba(243,243,243,.94); -webkit-backdrop-filter: blur(var(--blur-acrylic)) saturate(var(--saturate-acrylic)); backdrop-filter: blur(var(--blur-acrylic)) saturate(var(--saturate-acrylic)); }
+:root[data-theme="dark"] .acrylic { background: rgba(32,32,32,.94); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .acrylic { background: var(--layer); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.smoke { background: rgba(0,0,0,.36); }
+.focus-ring:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pb-button,
+.pb-icon-button,
+.pb-input,
+.pb-select,
+.pb-chip,
+.pb-infobar,
+.pb-tooltip {
+  font-family: var(--font-family);
+  color: var(--text-primary);
+}
+.pb-button {
+  min-height: var(--control-height);
+  border: var(--stroke-width) solid var(--stroke);
+  border-bottom-color: rgba(0,0,0,.16);
+  border-radius: var(--radius-control);
+  background: var(--control-fill);
+  padding: 0 var(--space-16);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--motion-state) var(--ease-state), border-color var(--motion-state) var(--ease-state);
+}
+.pb-button:hover { background: var(--control-hover); }
+.pb-button:active { background: var(--control-pressed); }
+.pb-button.accent { background: var(--accent); border-color: var(--accent); border-bottom-color: var(--accent-pressed); color: var(--accent-foreground); }
+.pb-button.accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.pb-button.subtle { border-color: transparent; background: transparent; }
+.pb-button:disabled { color: var(--text-disabled); cursor: default; opacity: 1; }
+.pb-icon-button {
+  width: var(--control-height);
+  height: var(--control-height);
+  display: inline-grid;
+  place-items: center;
+  border: var(--stroke-width) solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  cursor: pointer;
+}
+.pb-icon-button:hover { background: var(--control-hover); }
+.pb-icon-button:active { background: var(--control-pressed); }
+.pb-input,
+.pb-select {
+  min-height: var(--control-height);
+  width: 100%;
+  border: var(--stroke-width) solid var(--stroke);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-control);
+  background: var(--control-fill);
+  padding: 0 var(--space-12);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+}
+.pb-input:focus,
+.pb-select:focus {
+  border-bottom-color: var(--accent);
+  outline: none;
+}
+.pb-checkbox {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.pb-switch {
+  width: 40px;
+  height: 20px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border: var(--stroke-width) solid var(--stroke);
+  border-radius: var(--radius-full);
+  background: var(--control-fill);
+  cursor: pointer;
+}
+.pb-switch::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  margin-inline-start: 3px;
+  border-radius: var(--radius-full);
+  background: var(--text-secondary);
+  transition: margin-inline-start var(--motion-state) var(--ease-state), background var(--motion-state) var(--ease-state);
+}
+.pb-switch.on { background: var(--accent); border-color: var(--accent); }
+.pb-switch.on::after { margin-inline-start: 23px; background: var(--accent-foreground); }
+.pb-segmented {
+  display: inline-flex;
+  min-height: var(--control-height);
+  padding: 2px;
+  border: var(--stroke-width) solid var(--stroke);
+  border-radius: var(--radius-control);
+  background: var(--control-fill);
+}
+.pb-segmented button {
+  min-height: 26px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-primary);
+  padding: 0 var(--space-12);
+  cursor: pointer;
+}
+.pb-segmented button[aria-selected="true"] {
+  background: var(--layer);
+  box-shadow: var(--shadow-2);
+}
+.pb-chip {
+  min-height: 28px;
+  border: var(--stroke-width) solid var(--stroke);
+  border-radius: var(--radius-full);
+  background: var(--control-fill);
+  padding: 4px var(--space-12);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.pb-chip[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-foreground); }
+.pb-link { color: var(--accent); text-decoration: none; }
+.pb-link:hover { text-decoration: underline; }
+.pb-infobar {
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  border: var(--stroke-width) solid var(--stroke);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  padding: var(--space-12) var(--space-16);
+}
+.pb-tooltip {
+  max-width: 260px;
+  border: var(--stroke-width) solid var(--stroke);
+  border-radius: var(--radius-flyout);
+  background: var(--layer);
+  box-shadow: var(--shadow-16);
+  padding: var(--space-8) var(--space-12);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+}
+@media (pointer: coarse), (max-width: 780px) {
+  :root { --control-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-state: 0ms; --motion-surface: 0ms; }
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+/* tokens:end */
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { min-height: 100vh; margin: 0; background: var(--mica); color: var(--text-primary); font-family: var(--font-family); }
+button, input { font: inherit; }
+.icon { width: 20px; height: 20px; fill: currentColor; }
+.app-bar { position: fixed; z-index: 20; inset: 0 0 auto 0; height: 48px; background: var(--mica); border-block-end: var(--stroke-width) solid var(--stroke); }
+.app-bar-inner { max-width: 720px; height: 48px; margin: 0 auto; display: flex; align-items: center; gap: var(--space-12); padding: 0 var(--space-16); }
+.brand { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--text-primary); text-decoration: none; font-weight: 600; }
+.brand img { width: 28px; height: 28px; }
+.app-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--space-8); }
+.theme-control { display: inline-grid; grid-template-columns: repeat(3,32px); }
+.theme-control button { width: 32px; height: 32px; display: grid; place-items: center; border: var(--stroke-width) solid var(--stroke); background: var(--control-fill); color: var(--text-primary); cursor: pointer; }
+.theme-control button:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+.theme-control button:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+.theme-control button[aria-pressed="true"] { background: var(--control-hover); border-block-end-color: var(--accent); }
+.button { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; border: var(--stroke-width) solid var(--stroke); border-radius: var(--radius-control); background: var(--control-fill); color: var(--text-primary); text-decoration: none; padding: 0 var(--space-16); font-weight: 600; }
+.button.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-foreground); }
+.button.secondary { width: 100%; }
+.content-layer { max-width: 720px; min-height: 100vh; margin: 48px auto 0; background: var(--layer); border: var(--stroke-width) solid var(--stroke); border-bottom: 0; border-radius: var(--radius-card) var(--radius-card) 0 0; padding: var(--space-32) var(--space-48) var(--space-48); }
+.pair-heading { margin-block-end: var(--space-24); }
+.pair-heading h1 { margin: 0 0 var(--space-8); font-size: var(--title-size); line-height: var(--title-line); font-weight: 600; }
+.pair-heading p { margin: 0; color: var(--text-secondary); }
+.pair-state { display: grid; gap: var(--space-16); }
+.pair-card { border-block-start: var(--stroke-width) solid var(--stroke); padding-block-start: var(--space-16); }
+.pair-card h2 { margin: 0 0 var(--space-8); font-size: var(--subtitle-size); line-height: var(--subtitle-line); }
+.pair-card p { margin: 0; color: var(--text-secondary); }
+.pair-card ol { margin: var(--space-12) 0 0; padding-inline-start: var(--space-24); color: var(--text-secondary); }
+.pair-card li + li { margin-block-start: var(--space-8); }
+.check-code { color: var(--text-primary); font-family: var(--font-code); }
+.primary-action { width: 100%; min-height: 40px; margin-block-start: var(--space-16); }
+.warning { color: var(--danger); }
+.privacy-note { margin-block-start: var(--space-24); padding-block-start: var(--space-16); border-block-start: var(--stroke-width) solid var(--stroke); color: var(--text-secondary); font-size: var(--caption-size); }
+.privacy-note a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 779px) {
+  .app-bar-inner { padding: 0 var(--space-16); }
+  .theme-control { display: none; }
+  .app-actions .button { min-height: 40px; }
+  .content-layer { max-width: 100%; margin: 48px 0 0; border-inline: 0; border-radius: 0; padding: var(--space-24) var(--space-16) var(--space-32); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0ms !important; }
+}
 </style>
 </head>
-<body>
-<div class="wrap">
-  <header><img src="../favicon.ico" alt=""><h1>Pair PhoneBox</h1></header>
-
-  <div class="card" id="ok" hidden>
-    <h2>Pair this phone with a computer?</h2>
-    <p class="muted">“<span id="pc"></span>” at <span id="hosts"></span>. Check that the computer's pairing window shows the code
-      <b id="check"></b>, and continue only if you started pairing there.</p>
-    <a class="btn primary" id="open" href="#">Open in PhoneBox</a>
-    <p class="muted" id="plainWrap" hidden style="margin-top:10px">Did a store open instead? Some browsers send app links there;
-      <a id="plain" href="#" style="color:var(--accent)">open the pairing link directly</a>. If Android then asks which app to
-      open it with, choose PhoneBox: another app that accepts these links would get the pairing code.</p>
-    <p class="muted" style="margin-top:10px">The pairing code works once, for 5 minutes. If it expired, start pairing again on the computer.</p>
+<body class="base">
+<header class="app-bar" id="top">
+  <div class="app-bar-inner">
+    <a class="brand" href="../" aria-label="PhoneBox home">
+      <img src="../favicon.ico" alt="">
+      <span>PhoneBox</span>
+    </a>
+    <div class="app-actions">
+      <div class="theme-control" role="group" aria-label="Theme">
+        <button type="button" data-theme-choice="light" aria-label="Light theme"><svg class="icon" aria-hidden="true"><use href="../fluent-icons.svg#fluent-sun"></use></svg></button>
+        <button type="button" data-theme-choice="dark" aria-label="Dark theme"><svg class="icon" aria-hidden="true"><use href="../fluent-icons.svg#fluent-moon"></use></svg></button>
+        <button type="button" data-theme-choice="system" aria-label="System theme"><svg class="icon" aria-hidden="true"><use href="../fluent-icons.svg#fluent-desktop"></use></svg></button>
+      </div>
+      <a class="button accent" href="https://github.com/ersinkoc/phonebox">Download</a>
+    </div>
   </div>
-
-  <div class="card" id="bad" hidden>
-    <h2 class="warn">This pairing link is incomplete</h2>
-    <p class="muted">Scan the QR code again from PhoneBox on the computer: Settings › General › Wi-Fi &amp; Tailscale › Pair a phone over Wi-Fi.</p>
+</header>
+<main class="content-layer">
+  <div class="pair-heading">
+    <h1>Pair PhoneBox</h1>
+    <p>Confirm the pairing request before it is accepted.</p>
   </div>
-
-  <div class="card" id="cannotOpen" hidden>
-    <h2 class="warn">The PhoneBox app didn't open</h2>
-    <p class="muted">If PhoneBox isn't installed yet, use the download button below, then scan the QR code again.
-      If it's already installed, try one of these options:</p>
-    <ul class="muted" style="margin:8px 0 0 18px;padding:0">
-      <li>scan the code with the phone's camera, or open the pairing page in Chrome, which hands app links to the app
-        reliably;</li>
-      <li>or use the direct pairing link the pairing page shows under <b>Open in PhoneBox</b>;</li>
-      <li>or skip Wi-Fi pairing: plug the phone in once over USB and the agent pairs it there.</li>
-    </ul>
-    <p class="muted" style="margin-top:10px">The pairing code works once, for 5 minutes; start pairing again if it
-      expired.</p>
+  <div class="pair-state">
+    <section class="pair-card" id="ok" hidden>
+      <h2>Pair this phone with a computer?</h2>
+      <ol>
+        <li>Computer: “<span id="pc"></span>”</li>
+        <li>Address: <span id="hosts"></span></li>
+        <li>Check code: <strong class="check-code" id="check"></strong></li>
+      </ol>
+      <a class="button accent primary-action" id="open" href="https://github.com/ersinkoc/phonebox">Open in PhoneBox</a>
+      <p id="plainWrap" hidden>Did a store open instead? <a id="plain" href="https://github.com/ersinkoc/phonebox">Open the pairing link directly</a>.</p>
+      <p>The pairing code works once, for 5 minutes. If it expired, start pairing again on the computer.</p>
+    </section>
+    <section class="pair-card" id="bad" hidden>
+      <h2 class="warning">This pairing link is incomplete</h2>
+      <p>Scan the QR code again from PhoneBox on the computer: Settings › General › Wi-Fi &amp; Tailscale › Pair a phone over Wi-Fi.</p>
+    </section>
+    <section class="pair-card" id="cannotOpen" hidden>
+      <h2 class="warning">The PhoneBox app didn't open</h2>
+      <ol>
+        <li>Install PhoneBox first, then scan the QR code again.</li>
+        <li>Scan the code with the phone's camera or open this page in Chrome.</li>
+        <li>Use the direct pairing link shown under Open in PhoneBox.</li>
+        <li>Or pair over USB once instead of Wi-Fi.</li>
+      </ol>
+      <a class="button accent primary-action" href="https://github.com/ersinkoc/phonebox">Download PhoneBox</a>
+    </section>
+    <section class="pair-card">
+      <h2>No PhoneBox app yet?</h2>
+      <p>Install it first (Android 5.0 or later), then scan the QR code again.</p>
+      <a class="button secondary primary-action" href="https://github.com/ersinkoc/phonebox">Download PhoneBox</a>
+    </section>
   </div>
-
-  <div class="card">
-    <h2>No PhoneBox app yet?</h2>
-    <p class="muted">Install it first (Android 5.0 or later), then scan the QR code again.</p>
-    <a class="btn secondary" href="https://github.com/ersinkoc/phonebox/releases/latest">Download the app</a>
-  </div>
-
-  <p class="muted">This page runs only in your browser. The pairing details are in the part of the link after <code>#</code>,
-    which browsers never send to a server, and the page removes them from your history.
-    <a href="https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md" style="color:var(--accent)">Privacy policy</a></p>
-</div>
+  <p class="privacy-note">This page runs only in your browser. Pairing details stay in the link fragment and are removed from browser history. <a href="https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md">Privacy policy</a></p>
+</main>
 <script>
 (() => {
   const raw = location.hash.slice(1);
   const cannotOpen = new URLSearchParams(location.search).get('cannot-open') === '1';
-  // Keep the one-time code and fallback flag out of the address bar and browser history.
   history.replaceState(null, '', location.pathname);
   if (cannotOpen) {
     document.getElementById('cannotOpen').hidden = false;
     return;
   }
-  // the addresses the agent offers: private network and Tailscale IPv4 (the app accepts nothing else either)
   const local = (h) => {
     const b = h.split('.').map((x) => (/^\d{1,3}$/.test(x) ? +x : NaN));
     return b.length === 4 && b.every((x) => x >= 0 && x <= 255)
       && (b[0] === 10 || (b[0] === 172 && b[1] >= 16 && b[1] <= 31) || (b[0] === 192 && b[1] === 168) || (b[0] === 100 && b[1] >= 64 && b[1] <= 127));
   };
   const p = new URLSearchParams(raw);
-  // one checked host list for the check, the display and the link handed to the app
   const hosts = (p.get('h') || '').split(',').map((h) => h.trim()).filter(local).slice(0, 8);
   const port = /^\d{1,5}$/.test(p.get('port') || '') ? +p.get('port') : 0;
   const ok = p.get('v') === '1' && /^[0-9a-f]{64}$/i.test(p.get('fp') || '') && /^[A-Za-z0-9_-]{16,64}$/.test(p.get('c') || '')
@@ -97,21 +432,24 @@ code { font-size: 13px; }
   document.getElementById('pc').textContent = (p.get('pc') || 'your computer').slice(0, 64);
   document.getElementById('hosts').textContent = hosts.join(', ') + ' (port ' + port + ')';
   document.getElementById('check').textContent = (p.get('fp').slice(0, 4) + ' ' + p.get('fp').slice(4, 8)).toUpperCase();
-  // Chrome on Android opens intent:// links in the app or follows the fallback if it cannot open the app;
-  // other browsers get the plain phonebox:// link. The intent names the package, so no other app that claims the
-  // phonebox:// scheme receives the one-time code. Some browsers (common on LineageOS) send such a link to the Play Store
-  // even with the app installed (#175); for them the plain link is offered below, only as a choice the user makes.
-  // rebuilt from the checked fields only, so nothing else from the link reaches the intent syntax
   const query = ['v', 'pc', 'fp', 'port', 'h', 'c'].filter((k) => p.has(k)).map((k) => k + '=' + encodeURIComponent(p.get(k))).join('&');
   const android = /Android/i.test(navigator.userAgent);
-  // A query parameter loads the fallback even in the tab that already shows the pairing card (#175).
-  const fallback = encodeURIComponent('https://ersinkoc.github.io/phonebox/pair/?cannot-open=1');
+  const fallback = encodeURIComponent('https://github.com/ersinkoc/phonebox');
   document.getElementById('open').href = android
     ? `intent://pair?${query}#Intent;scheme=phonebox;package=net.oxog.phonebox.deskpanel;S.browser_fallback_url=${fallback};end`
     : `phonebox://pair?${query}`;
   document.getElementById('plain').href = `phonebox://pair?${query}`;
   document.getElementById('plainWrap').hidden = !android;
   document.getElementById('ok').hidden = false;
+  const key = 'phonebox-redesign-theme';
+  const applyTheme = (theme) => document.documentElement.setAttribute('data-theme', theme);
+  document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+    button.onclick = () => {
+      const theme = button.getAttribute('data-theme-choice');
+      applyTheme(theme);
+      try { localStorage.setItem(key, theme); } catch (_) {}
+    };
+  });
 })();
 </script>
 </body>

@@ -36,10 +36,14 @@ test('the dialog lists the releases newest first, with the version linking to it
   await expect(modal.locator('.changelog li strong').first()).toBeVisible();
   await expect(modal.locator('.changelog li code').first()).toBeVisible();
   await expect(modal.locator('.changelog li a[href^="https://"]').first()).toBeVisible();
-  await expect(page.locator('#modalClose')).toHaveText('Close');
+  await expect(page.locator('#modalClose')).toHaveAccessibleName('Close');
+  await expect(page.locator('#modalCancel')).toHaveText('Close');
   await page.locator('#modalClose').click();
   await expect(modal).toBeHidden();
-  await expect(page.locator('#modalClose')).toHaveText('Cancel'); // other dialogs keep their label
+  await page.goto('/settings/#pages');
+  await page.getByRole('button', { name: /New page/ }).click();
+  await expect(modal).toBeVisible();
+  await expect(page.locator('#modalCancel')).toHaveText('Cancel');
 });
 
 test('unsafe links and HTML in the notes stay text', async ({ page }) => {

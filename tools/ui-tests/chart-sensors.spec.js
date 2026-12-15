@@ -1,5 +1,14 @@
 const { test, expect } = require('@playwright/test');
 
+const reportSensorState = (page, os, lhm) => page.evaluate(async ({ os, lhm }) => {
+  const read = window.fetch;
+  window.fetch = (input, ...rest) => input === '/api/info'
+    ? Promise.resolve(Response.json({ os, sensors: { lhm }, devices: [], version: 'test' }))
+    : read(input, ...rest);
+  try { await loadInfo(); }
+  finally { window.fetch = read; }
+}, { os, lhm });
+
 test('every chart area is painted before the first metric line', async ({ page }) => {
   await page.goto('/panel/');
   const painted = await page.evaluate(async () => {
@@ -21,32 +30,32 @@ test('every chart area is painted before the first metric line', async ({ page }
   expect(painted).toEqual(['area', 'area', '#ffcc00', '#00cc00']);
 });
 
-test('Pages shows Windows sensor setup and the state reported by the agent', async ({ page }) => {
-  await page.goto('/settings/');
-  const report = (os, lhm) => page.evaluate(async ({ os, lhm }) => {
-    const read = window.fetch;
-    window.fetch = (input, ...rest) => input === '/api/info'
-      ? Promise.resolve(Response.json({ os, sensors: { lhm }, devices: [], version: 'test' }))
-      : read(input, ...rest);
-    try { await loadInfo(); }
-    finally { window.fetch = read; }
-  }, { os, lhm });
-  await report('windows', 'unavailable');
+test('Computer and monitoring shows Windows sensor status and conditionally reveals the port', async ({ page }) => {
+  await page.goto('/settings/#s/computer/hardwareSensors');
+  await reportSensorState(page, 'windows', 'unavailable');
+  await expect(page.locator('#hardwareSensorsCard')).toBeVisible();
   const help = page.locator('#lhmHelp');
   await expect(help).toBeVisible();
   await expect(help).toContainText('Options › Remote Web Server › Run on port 8085');
   await expect(help.getByRole('link', { name: 'LibreHardwareMonitor' })).toHaveAttribute('href',
     'https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases');
   const status = help.getByRole('status');
-  await expect(status).toHaveText('Sensor source unavailable');
-  await report('windows', 'connected');
-  await expect(status).toHaveText('Sensor source connected');
-  await report('linux', null);
+  await expect(status).toContainText('Sensor source unavailable');
+  const port = page.locator('#lhmPort');
+  await expect(port).toBeVisible();
+  await reportSensorState(page, 'windows', 'connected');
+  await expect(status).toContainText('Sensor source connected');
+  await expect(port).toBeHidden();
+  await page.locator('#lhmAdvanced summary').click();
+  await expect(port).toBeVisible();
+  await reportSensorState(page, 'linux', null);
   await expect(help).toBeHidden();
+  await expect(page.locator('#hardwareSensorsCard')).toBeHidden();
 });
 
 test('the Windows sensor port rejects invalid values and stays set after Save', async ({ page }) => {
-  await page.goto('/settings/');
+  await page.goto('/settings/#s/computer/hardwareSensors');
+  await reportSensorState(page, 'windows', 'unavailable');
   const port = page.locator('#lhmPort');
   const hint = page.locator('#lhmSetup');
   const save = page.locator('#save');
@@ -69,4 +78,23 @@ test('the Windows sensor port rejects invalid values and stays set after Save', 
   await page.reload();
   await expect(port).toHaveValue('18085');
   await expect(hint).toContainText('port 18085');
+});
+
+test('nvidia-smi checkbox, visible mark, and saved value stay in sync', async ({ page }) => {
+  await page.goto('/settings/#s/computer/hardwareSensors');
+  await reportSensorState(page, 'windows', 'unavailable');
+  await page.locator('#lhmAdvanced summary').click();
+  const toggle = page.locator('[data-bind="nvidiaSmi"]');
+  const before = await toggle.isChecked();
+  const checkmark = toggle.locator('xpath=following-sibling::span');
+  const background = async () => checkmark.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const beforeColor = await background();
+  await toggle.locator('xpath=..').click();
+  const expected = !before;
+  await expect(toggle).toHaveJSProperty('checked', expected);
+  expect(await background()).not.toBe(beforeColor);
+  await expect(page.locator('.switch-state')).toHaveCount(0);
+  await page.locator('#save').click();
+  await expect.poll(async () => page.evaluate(async () => (await (await fetch('/api/settings')).json()).nvidiaSmi))
+    .toBe(expected);
 });

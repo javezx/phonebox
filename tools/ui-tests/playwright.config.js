@@ -16,6 +16,11 @@ module.exports = defineConfig({
     viewport: { width: 780, height: 360 },
     trace: 'retain-on-failure',
   },
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' }, testIgnore: '**/cross-browser.spec.js' },
+    { name: 'firefox', use: { browserName: 'firefox' }, testMatch: '**/cross-browser.spec.js' },
+    { name: 'webkit', use: { browserName: 'webkit' }, testMatch: '**/cross-browser.spec.js' }
+  ],
   webServer: {
     command: `${python} "${path.join(root, 'tools', 'pages', 'build.py')}" "${site}" && ${python} "${path.join(__dirname, 'serve.py')}" "${site}" 8781`,
     url: 'http://127.0.0.1:8781/panel/',

@@ -1,0 +1,16 @@
+Read AGENTS.md first and follow it strictly. Implement the approved brief's tokens and the shared primitives, and nothing else.
+
+1. **One source of truth.** Create `docs/redesign/tokens.css`: all color, type, spacing, radius, stroke, elevation, blur and motion tokens for light and dark (`prefers-color-scheme`, plus a `data-theme` override so a toggle can be added later). Add `tools/sync-design-tokens.py` that pastes this block between marker comments (`/* tokens:start */ ... /* tokens:end */`) into `tools/pages/index.html`, `tools/pages/pair.html` and the style block of `settings.html`, and a `--check` mode that fails if they drifted. Do not add it to CI without asking.
+2. **Materials as classes/variables:** `base` (Mica), `layer`, `card`, `acrylic` (with `-webkit-backdrop-filter` and the `@supports` solid fallback), `smoke` scrim, and the focus ring. Each defined once.
+3. **Primitives**, each with default, hover, pressed, focus-visible, disabled: button (standard, accent, subtle), icon button, text input (with the accent underline on focus), select, checkbox (the standard control for settings saved with a Save button, including the indeterminate state), ToggleSwitch (only for settings that apply immediately), SegmentedControl, filter chip, link, InfoBar, tooltip. Specify a consistent 32 px control height (40 px on touch widths).
+4. **A component gallery** at `docs/redesign/gallery.html`: static, no scripts except a light/dark toggle, showing every primitive and material in both themes, with the type ramp, spacing scale, radii and elevation steps. It must look like a real design-system page, not a swatch dump. This is what I review.
+5. **Cross-browser and screenshot harness.**
+   - Add Firefox and WebKit projects to `tools/ui-tests/playwright.config.js` (keep the existing Chromium project untouched) restricted with `testMatch` to a new `cross-browser.spec.js`, so the existing Chromium-specific panel specs do not run in other engines.
+   - Create `tools/ui-tests/cross-browser.spec.js`. For each page that exists so far (start with `docs/redesign/gallery.html`; later prompts extend it to the landing, pair and settings pages) it asserts: no console errors; no failed requests; no horizontal scroll at 360 px (at 1024 px for the settings page, which is desktop only); every `<use>` icon reference resolves and renders at non-zero size; the `<link rel="icon">` URL returns 200 and decodes to an image with non-zero width.
+   - Create `tools/capture-screenshots.js`, a small Node script using Playwright that takes a URL or path list, widths (default 1440, 780, 360) and themes (light and dark), and writes PNGs into `docs/redesign/screenshots/` using the naming from AGENTS.md. It is reused by every later prompt.
+6. Use only the system font stack from AGENTS.md. Never bundle a font: the system stack is the platform convention (Windows 11 uses Segoe UI Variable, a system font).
+
+Do not change any real page in this step. Run the screenshot loop on the gallery, run the cross-browser spec in all three engines, and save the final screenshot set.
+
+Reference screenshots (attach these images to the chat before sending):
+- `redesign-prompts/prompt_material/03-home-carousels-and-bottom-bar.jpg`

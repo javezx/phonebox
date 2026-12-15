@@ -1,0 +1,13 @@
+Read the updated AGENTS.md first and follow it strictly. Do not restyle or rebuild anything else. This step fixes one mistake: the landing page's feature sections currently show placeholder screenshots of the OLD site (images from `docs/screenshots/`). Remove all of them.
+
+1. **No image files of the product on the landing page.** Delete every `<img>` and CSS background that shows a screenshot of PhoneBox or of the old site, from `tools/pages/index.html` and `pair.html`. Remove the code in `tools/pages/build.py` that copies screenshots into the built site, and delete any screenshot files it copied. The only images left on these pages are the favicon and the logo.
+2. **Keep the two kinds of screenshots apart.** The agent's own quality-check screenshots live only in `docs/redesign/screenshots/`. No page may reference them and `build.py` must never copy them into the site. If anything in the previous step (6b) mixed these up, undo that.
+3. **Rebuild the feature sections without screenshots.** Keep the same four to six sections, each a different composition, with the same heading, two plain sentences and docs link (pointing into the GitHub repository). For the visual of each section use one of these, whichever fits the content best:
+   - a **live panel**: a second `iframe` of the real demo panel, lazy-loaded (`loading="lazy"`, and only started when it scrolls into view), showing a specific template or widget through the existing demo API (`PhoneBoxDemo`), inside a window frame (Layer, 1 px stroke, 8 px radius, elevation 8). Use no more than two extra live panels on the page.
+   - a **drawn diagram or specimen**: inline SVG or HTML built with the tokens (for example a widget drawn at its real proportions, a labelled grid, a flow of connections).
+   - **typography alone**, where the text is the point.
+   Never a picture of the old look. Do not invent widgets or numbers; use the real widgets and templates from `widgets.json` and `templates.json`.
+4. Delete the leftover CSS for screenshot frames that no longer applies, and any v1 test assertions about the removed images (change selectors only; weaken nothing else).
+5. **Prove it.** Build with `python tools/pages/build.py _site`. Show that the built output contains no PNG or JPG other than the favicon and logo, that no `docs/screenshots` path is referenced, and list every `src` and `href` in the built landing and pair pages. Run `python tools/check-release.py`, the Playwright suite and the cross-browser spec in Chromium, Firefox and WebKit.
+
+Finish with the final screenshot set as AGENTS.md describes (those are for me to review, not for the site): list the file paths and three plain sentences on what you see.

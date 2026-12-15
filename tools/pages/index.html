@@ -1,131 +1,869 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="system">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1c1c" media="(prefers-color-scheme: dark)">
+<script>
+try { document.documentElement.setAttribute('data-theme', localStorage.getItem('phonebox-redesign-theme') || 'system'); } catch (_) {}
+</script>
 <title>PhoneBox — live demo</title>
 <meta name="description" content="Turn an old Android phone into a desk panel for your computer. Try the panel and the layout editor in your browser.">
-<link rel="icon" href="favicon.ico">
+<link rel="icon" href="favicon.ico" sizes="any">
 <style>
-:root { --bg: #07090d; --panel: #10141b; --line: #232a35; --text: #eef2f6; --muted: #8a94a3; --accent: #2dd4bf; color-scheme: dark; }
-* { box-sizing: border-box; margin: 0; }
-body {
-  background:
-    radial-gradient(45% 50% at 50% 28%, rgba(45, 212, 191, .14), transparent 70%),
-    radial-gradient(40% 50% at 12% 70%, rgba(167, 139, 250, .12), transparent 70%),
-    radial-gradient(40% 50% at 88% 60%, rgba(244, 114, 182, .09), transparent 70%), var(--bg);
-  color: var(--text); font: 15px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh;
+/* tokens:start */
+:root,
+:root[data-theme="system"],
+:root[data-theme="light"] {
+  color-scheme: light;
+  --mica: #f3f3f3;
+  --layer: #ffffff;
+  --card: rgba(255,255,255,.70);
+  --control-fill: rgba(0,0,0,.02);
+  --control-hover: rgba(0,0,0,.04);
+  --control-pressed: rgba(0,0,0,.025);
+  --stroke: rgba(0,0,0,.058);
+  --text-primary: rgba(0,0,0,.90);
+  --text-secondary: rgba(0,0,0,.61);
+  --text-tertiary: rgba(0,0,0,.45);
+  --text-disabled: rgba(0,0,0,.36);
+  --accent: #0067c0;
+  --accent-hover: #005a9e;
+  --accent-pressed: #004578;
+  --accent-foreground: #ffffff;
+  --danger: #c42b1c;
+  --success: #0f7b0f;
+  --warning: #9d5d00;
+  --font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Roboto", "Helvetica Neue", sans-serif;
+  --font-code: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --caption-size: 12px;
+  --caption-line: 16px;
+  --body-size: 14px;
+  --body-line: 20px;
+  --body-large-size: 18px;
+  --body-large-line: 24px;
+  --subtitle-size: 20px;
+  --subtitle-line: 28px;
+  --title-size: 28px;
+  --title-line: 36px;
+  --title-large-size: 40px;
+  --title-large-line: 52px;
+  --display-size: 68px;
+  --display-line: 92px;
+  --radius-control: 4px;
+  --radius-card: 8px;
+  --radius-flyout: 8px;
+  --radius-dialog: 8px;
+  --radius-full: 999px;
+  --stroke-width: 1px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --shadow-2: 0 0 2px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.08);
+  --shadow-8: 0 0 2px rgba(0,0,0,.12), 0 8px 16px rgba(0,0,0,.14);
+  --shadow-16: 0 0 2px rgba(0,0,0,.16), 0 16px 28px rgba(0,0,0,.18);
+  --shadow-64: 0 0 2px rgba(0,0,0,.24), 0 64px 128px rgba(0,0,0,.32);
+  --blur-acrylic: 30px;
+  --saturate-acrylic: 125%;
+  --motion-state: 125ms;
+  --motion-surface: 225ms;
+  --ease-state: cubic-bezier(.33,0,.67,1);
+  --ease-enter: cubic-bezier(.1,.9,.2,1);
+  --ease-exit: cubic-bezier(.9,.1,1,.2);
+  --feature-image-max-height: 380px;
+  --feature-image-mobile-max-height: 280px;
+  --control-height: 32px;
 }
-a { color: var(--accent); }
-.wrap { max-width: 1060px; margin: 0 auto; padding: 32px 16px 56px; }
-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-header img { width: 36px; height: 36px; }
-header h1 { font-size: 22px; font-weight: 700; }
-header .gh { margin-left: auto; color: var(--text); text-decoration: none; border: 1px solid var(--line); padding: 7px 14px; border-radius: 10px; font-size: 14px; }
-header .gh:hover { border-color: var(--accent); }
-.lead { color: var(--muted); max-width: 720px; margin: 6px 0 26px; font-size: 16px; }
-.lead b { color: var(--text); font-weight: 600; }
 
-.stage { display: flex; justify-content: center; }
-.phone { position: relative; width: 100%; max-width: 900px; padding: 2.2% 3%; border-radius: 6.5% / 14%;
-  background: linear-gradient(160deg, #262a33, #0c0d11 55%, #1a1d24); box-shadow: 0 40px 80px rgba(0, 0, 0, .6), inset 0 0 0 1.5px #3a3f4b; }
-.screen { position: relative; width: 100%; aspect-ratio: 780 / 360; border-radius: 2.4% / 5.2%; overflow: hidden; background: #000; }
-.screen iframe { position: absolute; left: 0; top: 0; width: 780px; height: 360px; border: 0; transform-origin: 0 0; }
-
-.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px 0 8px; }
-.controls button, .controls a {
-  font: inherit; font-size: 14px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 11px;
-  padding: 9px 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+:root[data-theme="dark"] {
+  --mica: #1c1c1c;
+  --layer: #202020;
+  --card: rgba(255,255,255,.05);
+  --control-fill: rgba(255,255,255,.06);
+  --control-hover: rgba(255,255,255,.084);
+  --control-pressed: rgba(255,255,255,.033);
+  --stroke: rgba(255,255,255,.07);
+  --text-primary: rgba(255,255,255,1);
+  --text-secondary: rgba(255,255,255,.79);
+  --text-tertiary: rgba(255,255,255,.55);
+  --text-disabled: rgba(255,255,255,.36);
+  --accent: #60cdff;
+  --accent-hover: #66d9ff;
+  --accent-pressed: #4bb8e8;
+  --accent-foreground: #000000;
+  --danger: #ff99a4;
+  --success: #6ccb5f;
+  --warning: #fce100;
+  --shadow-2: 0 0 2px rgba(0,0,0,.32), 0 1px 2px rgba(0,0,0,.28);
+  --shadow-8: 0 0 2px rgba(0,0,0,.36), 0 8px 16px rgba(0,0,0,.44);
+  --shadow-16: 0 0 2px rgba(0,0,0,.40), 0 16px 28px rgba(0,0,0,.52);
+  --shadow-64: 0 0 2px rgba(0,0,0,.48), 0 64px 128px rgba(0,0,0,.64);
+  color-scheme: dark;
 }
-.controls button:hover, .controls a:hover { border-color: var(--accent); }
-.controls .primary { background: var(--accent); color: #062b26; border-color: transparent; font-weight: 600; }
-.hint { text-align: center; color: var(--muted); font-size: 13px; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 40px; }
-.card { background: rgba(16, 20, 27, .8); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
-.card h3 { font-size: 15px; margin-bottom: 4px; }
-.card p { color: var(--muted); font-size: 14px; }
-.cta { margin-top: 36px; text-align: center; }
-.cta code { overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--line); padding: 3px 8px; border-radius: 6px; font-size: 13px; }
-.policy { margin-top: 36px; background: rgba(16, 20, 27, .8); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; color: var(--muted); font-size: 14px; }
-.policy h2 { font-size: 15px; color: var(--text); margin-bottom: 6px; }
-.policy ul { margin-top: 6px; padding-left: 18px; }
-.policy li { margin-top: 4px; }
-.policy code { font-size: 13px; }
-footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 13px; }
-@media (max-width: 600px) { header .gh span { display: none; } .lead { font-size: 15px; } }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --mica: #1c1c1c;
+    --layer: #202020;
+    --card: rgba(255,255,255,.05);
+    --control-fill: rgba(255,255,255,.06);
+    --control-hover: rgba(255,255,255,.084);
+    --control-pressed: rgba(255,255,255,.033);
+    --stroke: rgba(255,255,255,.07);
+    --text-primary: rgba(255,255,255,1);
+    --text-secondary: rgba(255,255,255,.79);
+    --text-tertiary: rgba(255,255,255,.55);
+    --text-disabled: rgba(255,255,255,.36);
+    --accent: #60cdff;
+    --accent-hover: #66d9ff;
+    --accent-pressed: #4bb8e8;
+    --accent-foreground: #000000;
+    --danger: #ff99a4;
+    --success: #6ccb5f;
+    --warning: #fce100;
+    --shadow-2: 0 0 2px rgba(0,0,0,.32), 0 1px 2px rgba(0,0,0,.28);
+    --shadow-8: 0 0 2px rgba(0,0,0,.36), 0 8px 16px rgba(0,0,0,.44);
+    --shadow-16: 0 0 2px rgba(0,0,0,.40), 0 16px 28px rgba(0,0,0,.52);
+    --shadow-64: 0 0 2px rgba(0,0,0,.48), 0 64px 128px rgba(0,0,0,.64);
+    color-scheme: dark;
+  }
+}
+
+.base { background: var(--mica); color: var(--text-primary); }
+.layer { background: var(--layer); border: var(--stroke-width) solid var(--stroke); }
+.card { background: var(--card); border: var(--stroke-width) solid var(--stroke); box-shadow: var(--shadow-2); }
+.acrylic { background: rgba(243,243,243,.94); -webkit-backdrop-filter: blur(var(--blur-acrylic)) saturate(var(--saturate-acrylic)); backdrop-filter: blur(var(--blur-acrylic)) saturate(var(--saturate-acrylic)); }
+:root[data-theme="dark"] .acrylic { background: rgba(32,32,32,.94); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .acrylic { background: var(--layer); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.smoke { background: rgba(0,0,0,.36); }
+.focus-ring:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pb-button,
+.pb-icon-button,
+.pb-input,
+.pb-select,
+.pb-chip,
+.pb-infobar,
+.pb-tooltip {
+  font-family: var(--font-family);
+  color: var(--text-primary);
+}
+.pb-button {
+  min-height: var(--control-height);
+  border: var(--stroke-width) solid var(--stroke);
+  border-bottom-color: rgba(0,0,0,.16);
+  border-radius: var(--radius-control);
+  background: var(--control-fill);
+  padding: 0 var(--space-16);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--motion-state) var(--ease-state), border-color var(--motion-state) var(--ease-state);
+}
+.pb-button:hover { background: var(--control-hover); }
+.pb-button:active { background: var(--control-pressed); }
+.pb-button.accent { background: var(--accent); border-color: var(--accent); border-bottom-color: var(--accent-pressed); color: var(--accent-foreground); }
+.pb-button.accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.pb-button.subtle { border-color: transparent; background: transparent; }
+.pb-button:disabled { color: var(--text-disabled); cursor: default; opacity: 1; }
+.pb-icon-button {
+  width: var(--control-height);
+  height: var(--control-height);
+  display: inline-grid;
+  place-items: center;
+  border: var(--stroke-width) solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  cursor: pointer;
+}
+.pb-icon-button:hover { background: var(--control-hover); }
+.pb-icon-button:active { background: var(--control-pressed); }
+.pb-input,
+.pb-select {
+  min-height: var(--control-height);
+  width: 100%;
+  border: var(--stroke-width) solid var(--stroke);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-control);
+  background: var(--control-fill);
+  padding: 0 var(--space-12);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+}
+.pb-input:focus,
+.pb-select:focus {
+  border-bottom-color: var(--accent);
+  outline: none;
+}
+.pb-checkbox {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.pb-switch {
+  width: 40px;
+  height: 20px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border: var(--stroke-width) solid var(--stroke);
+  border-radius: var(--radius-full);
+  background: var(--control-fill);
+  cursor: pointer;
+}
+.pb-switch::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  margin-inline-start: 3px;
+  border-radius: var(--radius-full);
+  background: var(--text-secondary);
+  transition: margin-inline-start var(--motion-state) var(--ease-state), background var(--motion-state) var(--ease-state);
+}
+.pb-switch.on { background: var(--accent); border-color: var(--accent); }
+.pb-switch.on::after { margin-inline-start: 23px; background: var(--accent-foreground); }
+.pb-segmented {
+  display: inline-flex;
+  min-height: var(--control-height);
+  padding: 2px;
+  border: var(--stroke-width) solid var(--stroke);
+  border-radius: var(--radius-control);
+  background: var(--control-fill);
+}
+.pb-segmented button {
+  min-height: 26px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-primary);
+  padding: 0 var(--space-12);
+  cursor: pointer;
+}
+.pb-segmented button[aria-selected="true"] {
+  background: var(--layer);
+  box-shadow: var(--shadow-2);
+}
+.pb-chip {
+  min-height: 28px;
+  border: var(--stroke-width) solid var(--stroke);
+  border-radius: var(--radius-full);
+  background: var(--control-fill);
+  padding: 4px var(--space-12);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.pb-chip[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-foreground); }
+.pb-link { color: var(--accent); text-decoration: none; }
+.pb-link:hover { text-decoration: underline; }
+.pb-infobar {
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  border: var(--stroke-width) solid var(--stroke);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  padding: var(--space-12) var(--space-16);
+}
+.pb-tooltip {
+  max-width: 260px;
+  border: var(--stroke-width) solid var(--stroke);
+  border-radius: var(--radius-flyout);
+  background: var(--layer);
+  box-shadow: var(--shadow-16);
+  padding: var(--space-8) var(--space-12);
+  font-size: var(--caption-size);
+  line-height: var(--caption-line);
+}
+@media (pointer: coarse), (max-width: 780px) {
+  :root { --control-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-state: 0ms; --motion-surface: 0ms; }
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+/* tokens:end */
+
 </style>
 </head>
-<body>
-<div class="wrap">
-  <header>
-    <img src="favicon.ico" alt="">
-    <h1>PhoneBox</h1>
-    <a class="gh" href="https://github.com/ersinkoc/phonebox">★ <span>GitHub</span></a>
-  </header>
-  <p class="lead">Turn an old Android phone into a <b>desk panel for your computer</b> (Windows, Linux or macOS): {{widgets}} widgets, a visual layout editor,
-    AI coding sessions and quotas, music, a Control Deck, webhooks and rules. This is the real panel of PhoneBox {{version}} running in your browser
-    with made-up data — swipe it, tap it.</p>
-
-  <div class="stage"><div class="phone"><div class="screen"><iframe id="panel" src="panel/" title="PhoneBox panel"></iframe></div></div></div>
-
-  <div class="controls">
-    <button id="prev">◀ Previous page</button>
-    <button id="next">Next page ▶</button>
-    <button id="overview">▦ All pages</button>
-    <button id="notify">🔔 Send a notification</button>
-    <button id="approval">✳ Claude asks for permission</button>
-    <a class="primary" href="settings/#pages" target="_blank" rel="noopener">✎ Open the layout editor ↗</a>
+<body class="base">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="app-bar" id="top">
+  <div class="app-bar-inner">
+    <a class="brand" href="#top" aria-label="PhoneBox home">
+      <img src="favicon.ico" alt="">
+      <span>PhoneBox</span>
+    </a>
+    <nav class="app-nav" aria-label="PhoneBox sections">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#security">Security</a>
+      <a href="https://github.com/ersinkoc/phonebox">Docs</a>
+    </nav>
+    <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-haspopup="dialog" aria-controls="mobileMenu" aria-label="Open navigation">
+      <svg class="icon" aria-hidden="true"><use href="fluent-icons.svg#fluent-more"></use></svg>
+    </button>
+    <div class="app-actions">
+      <a class="icon-link" href="https://github.com/ersinkoc/phonebox" aria-label="PhoneBox on GitHub">
+        <svg class="icon" aria-hidden="true"><use href="fluent-icons.svg#fluent-code"></use></svg>
+        <span>GitHub</span>
+      </a>
+      <div class="theme-control" role="group" aria-label="Theme">
+        <button type="button" data-theme-choice="light" aria-label="Light theme"><svg class="icon" aria-hidden="true"><use href="fluent-icons.svg#fluent-sun"></use></svg></button>
+        <button type="button" data-theme-choice="dark" aria-label="Dark theme"><svg class="icon" aria-hidden="true"><use href="fluent-icons.svg#fluent-moon"></use></svg></button>
+        <button type="button" data-theme-choice="system" aria-label="System theme"><svg class="icon" aria-hidden="true"><use href="fluent-icons.svg#fluent-desktop"></use></svg></button>
+      </div>
+      <a class="button accent" href="https://github.com/ersinkoc/phonebox">Download</a>
+    </div>
   </div>
-  <p class="hint">Changes you make in the layout editor show up here right away. Everything stays in your browser.</p>
+</header>
+<dialog class="mobile-menu" id="mobileMenu" aria-label="PhoneBox navigation">
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How it works</a>
+    <a href="#security">Security</a>
+    <a href="https://github.com/ersinkoc/phonebox">Docs</a>
+  </nav>
+</dialog>
 
-  <div class="grid">
-    <div class="card"><h3>{{widgets}} widgets, {{templates}} templates</h3><p>Smart Stack, clocks, weather, calendars, media, gauges, charts, processes, Docker / Podman, OBS, Home Assistant, timers, checklists, markets… on a 12 × 6 grid, as many pages as you like. Every template is a page in this demo.</p></div>
-    <div class="card"><h3>AI coding at a glance</h3><p>Claude, Codex and Antigravity quotas with a burn-rate forecast, Claude Code, Codex and OpenCode sessions, GitHub reviews, and Allow / Deny for permission prompts from Claude Code and OpenCode right on the phone.</p></div>
-    <div class="card"><h3>Control Deck</h3><p>App and device volume, microphone, media, OBS, tasks, dev servers and display brightness as touch controls. The phone sends IDs only; commands stay on the computer. The native audio and display controls are Windows-only.</p></div>
-    <div class="card"><h3>Webhooks and rules</h3><p>Scripts, CI and Home Assistant push values and notifications with one <code>curl</code>; rules switch pages calmly when a call, music or a waiting AI session needs the screen.</p></div>
-    <div class="card"><h3>USB or Wi-Fi, no cloud</h3><p>Over the USB cable, or over Wi-Fi / Tailscale with a pinned certificate and a key. No accounts, no telemetry: see the <a href="https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md">privacy policy</a>.</p></div>
-  </div>
-
-  <div class="cta">
-    <p>Install on Windows (PowerShell, not as administrator):<br><code>irm https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.ps1 | iex</code></p>
-    <p>On Linux and macOS:<br><code>curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | bash</code></p>
-    <p>Setup checks the download, installs adb if it is missing and can put the app on the phone. See the
-      <a href="https://github.com/ersinkoc/phonebox#quick-start">quick start</a> for what it does and its warnings, or download a
-      <a href="https://github.com/ersinkoc/phonebox/releases/latest">release</a>.</p>
-  </div>
-
-  <section class="policy" id="code-signing-policy">
-    <h2>Code signing policy</h2>
-    <p>Free code signing provided by <a href="https://about.signpath.io/">SignPath.io</a>, certificate by <a href="https://signpath.org/">SignPath Foundation</a>.</p>
-    <ul>
-      <li>The Windows agent (<code>PhoneBoxAgent.exe</code>) is built from the <a href="https://github.com/ersinkoc/phonebox">source repository</a> on GitHub Actions and every signing request is approved by hand. SignPath Foundation accepted the project and test signing works; releases stay unsigned until its release certificate is issued.</li>
-      <li>Committers and reviewers: <a href="https://github.com/ersinkoc">ersinkoc</a>. Approvers: <a href="https://github.com/ersinkoc">ersinkoc</a>.</li>
-      <li>Privacy: PhoneBox has no accounts and no telemetry. The <a href="https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md">privacy policy</a> lists every connection it makes.</li>
-    </ul>
+<main class="content-layer" id="main-content">
+  <section class="hero" id="demo">
+    <div class="hero-copy">
+      <h1>Turn an old Android phone into a desk panel for your computer.</h1>
+      <p class="hero-lead">Monitor live computer data, AI coding sessions and touch controls.</p>
+      <div class="hero-actions">
+        <a class="button accent" href="https://github.com/ersinkoc/phonebox">Download</a>
+        <a class="button" href="#demo-panel">Try the live demo</a>
+      </div>
+    </div>
+    <div class="demo-stage" id="demo-panel">
+      <div class="phone-stage">
+        <div class="phone-screen">
+          <iframe id="panel" src="panel/" title="PhoneBox panel"></iframe>
+        </div>
+      </div>
+      <div class="command-bar" aria-label="Live demo commands">
+        <button class="command-button" id="prev" type="button" aria-label="Previous page">
+          <svg class="icon" aria-hidden="true"><use href="fluent-icons.svg#fluent-chevron-left"></use></svg><span>Previous</span>
+        </button>
+        <button class="command-button" id="next" type="button" aria-label="Next page">
+          <span>Next</span><svg class="icon" aria-hidden="true"><use href="fluent-icons.svg#fluent-chevron-right"></use></svg>
+        </button>
+        <button class="command-button" id="overview" type="button" aria-label="All pages">
+          <svg class="icon" aria-hidden="true"><use href="fluent-icons.svg#fluent-grid"></use></svg><span>All pages</span>
+        </button>
+        <button class="command-button" id="notify" type="button" aria-label="Send a notification">
+          <svg class="icon" aria-hidden="true"><use href="fluent-icons.svg#fluent-alert"></use></svg><span>Notification</span>
+        </button>
+        <button class="command-button" id="approval" type="button" aria-label="Claude asks for permission">
+          <svg class="icon" aria-hidden="true"><use href="fluent-icons.svg#fluent-shield"></use></svg><span>Permission</span>
+        </button>
+      </div>
+    </div>
   </section>
-  <footer>PhoneBox {{version}} · MIT licensed · <a href="https://github.com/ersinkoc/phonebox">github.com/ersinkoc/phonebox</a> · <a href="https://github.com/ersinkoc/phonebox/blob/main/CHANGELOG.md">changelog</a> · <a href="https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md">privacy</a> · <a href="#code-signing-policy">code signing policy</a></footer>
-</div>
+
+  <ul class="proof-line" aria-label="PhoneBox facts">
+    <li>{{widgets}} widgets, {{templates}} templates</li>
+    <li>No account or telemetry</li>
+  </ul>
+
+  <section class="features" id="features" aria-labelledby="features-heading">
+    <h2 class="visually-hidden" id="features-heading">Features</h2>
+    <div class="feature-list">
+      <article class="feature-row">
+        <div class="feature-copy">
+          <h3>Work</h3>
+          <p>The Sessions template combines AI coding sessions and GitHub activity.</p>
+          <p>Other pages can use a template or be arranged from scratch.</p>
+          <a class="doc-link" href="https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md#pages--templates">Browse pages and templates</a>
+        </div>
+        <figure class="feature-specimen grid-specimen" aria-label="Sessions template grid showing AI sessions and GitHub">
+          <div class="grid-header"><span>Work</span><span>12 × 6 grid</span></div>
+          <div class="grid-canvas" id="workMiniature" data-template="work" aria-label="Miniature Work template layout"></div>
+        </figure>
+      </article>
+
+      <article class="feature-row feature-row--reverse">
+        <figure class="feature-specimen feature-panel" aria-label="PhoneBox AI quotas and coding sessions">
+          <img src="assets/ai-sessions-focuswork.jpg" width="780" height="360" loading="lazy"
+            alt="PhoneBox Focus template showing AI coding sessions, a Claude usage ring and a Pomodoro timer">
+        </figure>
+        <div class="feature-copy">
+          <h3>AI quotas and sessions</h3>
+          <p>AI quota widgets show service limits and reset times.</p>
+          <p>Session widgets can show Claude Code, Codex, Grok, Cursor, OpenCode, Antigravity, Pi and Gentle Shell.</p>
+          <a class="doc-link" href="https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md#widgets">Read about widgets</a>
+        </div>
+      </article>
+
+      <article class="feature-row feature-row--wide feature-row--layout">
+        <div class="feature-copy">
+          <h3>Arrange your pages</h3>
+          <p>Pages use a 12 × 6 grid and can start from a template or from scratch.</p>
+          <p>Use the settings editor to move or resize widgets and set their options.</p>
+          <a class="doc-link" href="https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md#layout-editor--settings">Open the layout editor guide</a>
+        </div>
+        <figure class="feature-specimen grid-specimen" aria-label="12 by 6 PhoneBox page grid">
+          <div class="grid-header"><span>Pages</span><span>12 × 6 grid</span></div>
+          <div class="grid-canvas" id="layoutMiniature" aria-label="Miniature Home template layout"></div>
+        </figure>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="how-section" id="how-it-works" aria-labelledby="how-heading">
+    <div class="section-heading">
+      <h2 id="how-heading">How it works</h2>
+    </div>
+    <div class="how-diagram" aria-label="Desktop agent, connection, and Android phone">
+      <div class="how-node" aria-hidden="true"><svg class="icon"><use href="fluent-icons.svg#fluent-desktop"></use></svg></div>
+      <span class="how-connector" aria-hidden="true"></span>
+      <div class="how-node" aria-hidden="true"><svg class="icon"><use href="fluent-icons.svg#fluent-connection"></use></svg></div>
+      <span class="how-connector" aria-hidden="true"></span>
+      <div class="how-node" aria-hidden="true"><svg class="icon"><use href="fluent-icons.svg#fluent-phone"></use></svg></div>
+    </div>
+    <ol class="how-steps">
+      <li class="how-step">
+        <h3>Desktop agent</h3>
+        <p>Run the desktop agent on the computer.</p>
+      </li>
+      <li class="how-step">
+        <h3>USB or Wi-Fi</h3>
+        <p>Connect the desktop and phone over USB or Wi-Fi.</p>
+      </li>
+      <li class="how-step">
+        <h3>Android phone</h3>
+        <p>The phone displays the selected pages and widgets.</p>
+      </li>
+    </ol>
+    <a class="doc-link" href="https://github.com/ersinkoc/phonebox/blob/main/docs/SETUP.md#quick-start">Read the setup guide</a>
+  </section>
+
+  <section class="security-section" id="security" aria-labelledby="security-heading">
+    <div class="section-heading">
+      <h2 id="security-heading">Security and privacy</h2>
+    </div>
+    <dl class="security-list">
+      <div>
+        <dt>Phone requests</dt>
+        <dd>The phone sends configured action ids. Commands, local file paths and credentials stay on the computer.</dd>
+      </div>
+      <div>
+        <dt>Network transport</dt>
+        <dd>USB uses an authenticated loopback tunnel. Paired Wi-Fi and Tailscale connections use HTTPS with the paired certificate pinned.</dd>
+      </div>
+      <div>
+        <dt>Accounts and telemetry</dt>
+        <dd>PhoneBox has no accounts, telemetry, analytics or crash reporting.</dd>
+      </div>
+      <div>
+        <dt>Connection details</dt>
+        <dd>Every connection the agent and phone make is listed in the <a href="https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md">privacy policy</a>.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="download-section" aria-labelledby="download-heading">
+    <div>
+      <h2 id="download-heading">Download PhoneBox</h2>
+      <p>Get the desktop agent and Android app from the PhoneBox repository.</p>
+    </div>
+    <a class="button accent" href="https://github.com/ersinkoc/phonebox">Download</a>
+  </section>
+
+  <footer>
+    <div class="footer-brand">
+      <div>PhoneBox {{version}}</div>
+    </div>
+    <nav class="footer-column" aria-label="Product links">
+      <h2>Product</h2>
+      <a href="#demo">Live demo</a>
+      <a href="#features">Features</a>
+      <a href="#security">Security</a>
+    </nav>
+    <nav class="footer-column" aria-label="Documentation links">
+      <h2>Docs</h2>
+      <a href="https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md">User guide</a>
+      <a href="https://github.com/ersinkoc/phonebox/blob/main/docs/SETUP.md">Setup and connections</a>
+    </nav>
+    <nav class="footer-column" aria-label="Project links">
+      <h2>Project</h2>
+      <a href="https://github.com/ersinkoc/phonebox">Repository</a>
+      <a href="https://github.com/ersinkoc/phonebox/blob/main/CHANGELOG.md">Changelog</a>
+    </nav>
+    <nav class="footer-column" aria-label="Legal links">
+      <h2>Legal</h2>
+      <a href="https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md">Privacy policy</a>
+      <a href="https://github.com/ersinkoc/phonebox/blob/main/LICENSE">License</a>
+    </nav>
+  </footer>
+</main>
+
+<style>
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { min-height: 100vh; margin: 0; background: var(--mica); color: var(--text-primary); font-family: var(--font-family); }
+button, input { font: inherit; }
+.skip-link { position: fixed; z-index: 50; inset-inline-start: 16px; inset-block-start: -48px; min-height: 32px; display: inline-flex; align-items: center; background: var(--layer); color: var(--accent); border: var(--stroke-width) solid var(--stroke); border-radius: var(--radius-control); padding: 0 12px; }
+.skip-link:focus { inset-block-start: 8px; }
+.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+a { color: var(--accent); }
+.app-bar {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto 0;
+  height: 48px;
+  background: var(--mica);
+  border-bottom: var(--stroke-width) solid var(--stroke);
+}
+.app-bar-inner {
+  max-width: 1180px;
+  height: 48px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0;
+  padding: 0;
+}
+.brand { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--text-primary); text-decoration: none; font-weight: 600; }
+.brand img { width: 28px; height: 28px; }
+.app-nav { display: flex; align-items: center; gap: var(--space-24); margin-inline-start: var(--space-24); }
+.app-nav a { min-height: 40px; display: inline-flex; align-items: center; color: var(--text-secondary); text-decoration: none; border-block-end: 2px solid transparent; font-size: var(--body-size); line-height: var(--body-line); font-weight: 600; padding: 0 4px; }
+.app-nav a:hover,
+.app-nav a.active { color: var(--text-primary); border-block-end-color: var(--accent); }
+.mobile-menu-button { display: none; width: 32px; height: 32px; place-items: center; border: var(--stroke-width) solid var(--stroke); border-radius: var(--radius-control); background: var(--control-fill); color: var(--text-primary); cursor: pointer; }
+.mobile-menu { width: 280px; max-width: calc(100vw - 32px); margin: 56px 16px auto auto; border: var(--stroke-width) solid var(--stroke); border-radius: var(--radius-flyout); background: var(--layer); box-shadow: var(--shadow-16); padding: var(--space-8); }
+.mobile-menu nav { display: grid; }
+.mobile-menu nav a { min-height: 40px; display: flex; align-items: center; border-radius: var(--radius-control); color: var(--text-primary); text-decoration: none; padding: 0 var(--space-12); }
+.mobile-menu nav a:hover { background: var(--control-hover); }
+.app-actions { justify-self: end; margin-inline-start: auto; display: flex; align-items: center; gap: var(--space-8); }
+.icon-link { min-height: 32px; display: inline-flex; align-items: center; gap: 6px; color: var(--text-primary); text-decoration: none; padding: 0 8px; border-radius: var(--radius-control); }
+.icon-link:hover { background: var(--control-hover); }
+.theme-control { display: inline-grid; grid-template-columns: repeat(3,32px); }
+.theme-control button { width: 32px; height: 32px; display: grid; place-items: center; border: var(--stroke-width) solid var(--stroke); background: var(--control-fill); color: var(--text-primary); cursor: pointer; }
+.theme-control button:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+.theme-control button:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+.theme-control button[aria-pressed="true"] { background: var(--control-hover); border-bottom-color: var(--accent); }
+.button { min-height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: var(--stroke-width) solid var(--stroke); border-bottom-color: rgba(0,0,0,.16); border-radius: var(--radius-control); background: var(--control-fill); color: var(--text-primary); text-decoration: none; padding: 0 16px; font-weight: 600; }
+.button:hover { background: var(--control-hover); }
+.button.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-foreground); }
+.content-layer {
+  min-height: calc(100vh - 48px);
+  max-width: 1180px;
+  margin: 48px auto 0;
+  background: var(--layer);
+  border: var(--stroke-width) solid var(--stroke);
+  border-bottom: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  padding: 48px;
+}
+.hero { min-height: 520px; display: grid; grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); align-items: center; gap: 48px; }
+.hero-copy h1 { max-width: 420px; margin: 0 0 16px; font-size: var(--title-large-size); line-height: var(--title-large-line); font-weight: 600; }
+.hero-lead { max-width: 420px; margin: 0; color: var(--text-secondary); font-size: var(--body-large-size); line-height: var(--body-large-line); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; margin-bottom: 16px; }
+.demo-stage { min-width: 0; }
+.phone-stage { width: 100%; max-width: 680px; margin-inline-start: auto; padding: 24px; border: var(--stroke-width) solid var(--stroke); border-radius: var(--radius-card); background: var(--card); box-shadow: var(--shadow-8); }
+.phone-screen { position: relative; width: 100%; aspect-ratio: 780 / 360; overflow: hidden; border: var(--stroke-width) solid var(--stroke); border-radius: var(--radius-control); background: #000; }
+.phone-screen iframe { position: absolute; inset: 0 auto auto 0; width: 780px; height: 360px; border: 0; transform-origin: 0 0; }
+.command-bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-top: 12px; }
+.command-button { min-height: 32px; display: inline-flex; align-items: center; gap: 6px; border: var(--stroke-width) solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--text-primary); padding: 0 8px; cursor: pointer; }
+.command-button:hover { background: var(--control-hover); }
+.proof-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--space-24);
+  margin: 0 0 var(--space-48);
+  padding: var(--space-12) 0;
+  border-block: var(--stroke-width) solid var(--stroke);
+  list-style: none;
+}
+.proof-line li {
+  padding: 0 var(--space-16);
+  border-inline-start: 0;
+  color: var(--text-secondary);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+}
+.proof-line li:first-child { padding-inline-start: 0; border-inline-start: 0; }
+.proof-line li + li { border-inline-start: var(--stroke-width) solid var(--stroke); padding-inline-start: var(--space-24); }
+.section-heading { margin: 0 0 var(--space-24); }
+.section-heading h2 { margin: 0; font-size: var(--title-size); line-height: var(--title-line); font-weight: 600; }
+.feature-list { display: grid; gap: var(--space-64); }
+.feature-row {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  grid-template-areas: "copy visual";
+  align-items: center;
+  gap: var(--space-48);
+}
+.feature-row--reverse { grid-template-areas: "visual copy"; }
+.feature-row--wide {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "copy" "visual";
+  gap: var(--space-24);
+}
+.feature-copy { grid-area: copy; }
+.feature-copy h3,
+.how-step h3 { margin: 0 0 var(--space-12); font-size: var(--subtitle-size); line-height: var(--subtitle-line); font-weight: 600; }
+.feature-copy p { margin: 0 0 var(--space-12); color: var(--text-secondary); }
+.doc-link { display: inline-block; margin-block-start: var(--space-4); color: var(--accent); text-decoration: none; }
+.doc-link:hover { text-decoration: underline; }
+.feature-specimen {
+  grid-area: visual;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  border: var(--stroke-width) solid var(--stroke);
+  border-radius: var(--radius-card);
+  background: var(--layer);
+  box-shadow: var(--shadow-8);
+}
+.feature-panel { height: auto; padding: var(--space-24); background: var(--card); }
+.feature-panel img { display: block; width: 100%; height: auto; border: var(--stroke-width) solid var(--stroke); border-radius: var(--radius-control); }
+.feature-iframe { display: block; width: 780px; height: 360px; border: 0; transform-origin: 0 0; }
+.grid-specimen { min-height: 220px; padding: var(--space-24); }
+.grid-header { display: flex; justify-content: space-between; color: var(--text-secondary); font-size: var(--caption-size); line-height: var(--caption-line); margin-bottom: var(--space-8); }
+.grid-canvas { height: 180px; display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); grid-template-rows: repeat(6, minmax(0,1fr)); gap: 0; border: var(--stroke-width) solid var(--stroke); border-radius: var(--radius-control); background: var(--mica); }
+.mini-widget { display: grid; place-items: center; border-inline-end: var(--stroke-width) solid var(--stroke); border-block-end: var(--stroke-width) solid var(--stroke); background: var(--card); color: var(--text-secondary); font-size: var(--caption-size); line-height: var(--caption-line); text-align: center; overflow: hidden; }
+.mini-widget-accent { border: 2px solid var(--accent); background: var(--control-hover); color: var(--text-primary); }
+.how-section { margin-block-start: var(--space-64); padding-block-start: var(--space-32); border-block-start: var(--stroke-width) solid var(--stroke); }
+.how-diagram { display: grid; grid-template-columns: minmax(0,1fr) 48px minmax(0,1fr) 48px minmax(0,1fr); align-items: center; margin-block-end: var(--space-16); }
+.how-node { height: 112px; display: grid; place-items: center; border: var(--stroke-width) solid var(--stroke); border-radius: var(--radius-card); background: var(--card); }
+.how-node .icon { width: 32px; height: 32px; color: var(--text-secondary); }
+.how-connector { height: 1px; background: var(--stroke); }
+.how-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-24); margin: 0 0 var(--space-16); padding: 0; list-style: none; }
+.how-step p { margin: 0; color: var(--text-secondary); }
+.security-section,
+.download-section { margin-block-start: var(--space-64); padding-block-start: var(--space-32); border-block-start: var(--stroke-width) solid var(--stroke); }
+.security-list { margin: 0; }
+.security-list div { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr); gap: var(--space-32); padding: var(--space-16) 0; border-block-end: var(--stroke-width) solid var(--stroke); }
+.security-list dt { font-weight: 600; }
+.security-list dd { margin: 0; color: var(--text-secondary); }
+.download-section { display: flex; align-items: center; justify-content: space-between; gap: var(--space-24); }
+.download-section h2 { margin: 0 0 var(--space-8); font-size: var(--subtitle-size); line-height: var(--subtitle-line); }
+.download-section p { margin: 0; color: var(--text-secondary); }
+.download-section .button { flex: 0 0 auto; min-height: 40px; }
+.section-placeholder { min-height: 1px; scroll-margin-top: 64px; }
+footer { display: grid; grid-template-columns: 2fr repeat(4, minmax(0,1fr)); gap: var(--space-32); margin-block-start: var(--space-64); padding-block: var(--space-32); border-block-start: var(--stroke-width) solid var(--stroke); color: var(--text-tertiary); font-size: var(--caption-size); }
+.footer-brand span { color: var(--text-tertiary); margin-inline-start: var(--space-8); }
+.footer-column { display: grid; align-content: start; gap: var(--space-8); }
+.footer-column h2 { margin: 0 0 var(--space-4); color: var(--text-primary); font-size: var(--body-size); line-height: var(--body-line); }
+.footer-column a { color: var(--text-secondary); text-decoration: none; }
+.footer-column a:hover { color: var(--text-primary); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (min-width: 1440px) {
+}
+@media (max-width: 1023px) {
+  .app-bar-inner { grid-template-columns: auto auto minmax(0, 1fr); padding: 0; }
+  .app-nav { gap: var(--space-16); }
+  .hero { grid-template-columns: 1fr; gap: 32px; padding-block: 32px; }
+  .hero-copy { max-width: 680px; }
+  .phone-stage { margin-inline: auto; }
+  .command-bar { justify-content: center; }
+  .feature-row,
+  .feature-row--reverse { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "visual"; gap: var(--space-24); }
+}
+@media (max-width: 900px) {
+  .app-bar-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
+}
+@media (max-width: 779px) {
+  .app-bar-inner { grid-template-columns: minmax(120px,1fr) auto auto; height: 48px; padding: 0 var(--space-16); }
+  .app-nav { display: none; }
+  .mobile-menu-button { display: grid; grid-column: 2; }
+  .app-actions { grid-column: 3; }
+  .icon-link span, .theme-control { display: none; }
+  .content-layer { max-width: 100%; margin: 48px 0 0; border-inline: 0; border-radius: 0; padding: 24px 16px 32px; }
+  .hero { min-height: 0; gap: 24px; }
+  .hero-copy h1 { font-size: var(--title-size); line-height: var(--title-line); }
+  .hero-lead { font-size: var(--body-size); line-height: var(--body-line); }
+  .proof-line { column-gap: var(--space-16); margin-block-end: var(--space-48); }
+  .proof-line li { padding: var(--space-8) var(--space-12); }
+  .proof-line li:first-child,
+  .proof-line li:nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
+  .proof-line li:nth-child(n+3) { border-block-start: var(--stroke-width) solid var(--stroke); }
+  .section-heading h2 { font-size: var(--subtitle-size); line-height: var(--subtitle-line); }
+  .feature-list { gap: var(--space-48); }
+  .how-steps { grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
+  .security-list div { grid-template-columns: minmax(0,1fr); gap: var(--space-4); }
+  .download-section { align-items: flex-start; flex-direction: column; }
+  .download-section .button { min-height: 40px; width: 100%; }
+  footer { grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--space-24); }
+  .footer-brand { grid-column: 1 / -1; }
+  .phone-stage { padding: 12px; }
+  .command-bar { justify-content: flex-start; }
+  .command-button { flex: 1 1 auto; justify-content: center; }
+  .command-button span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+@media (forced-colors: active) {
+  .mobile-menu,
+  .mobile-menu-button,
+  .app-nav a { border: 1px solid ButtonText; }
+  .app-nav a.active { outline: 2px solid Highlight; }
+}
+</style>
 
 <script>
 const frame = document.getElementById('panel');
 const screen = frame.parentElement;
-const fit = () => { frame.style.transform = `scale(${screen.clientWidth / 780})`; };
+const fitNativeFrame = (stage, nativeFrame) => {
+  const styles = getComputedStyle(stage);
+  const paddingWidth = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+  const paddingHeight = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+  const borderWidth = parseFloat(styles.borderLeftWidth) + parseFloat(styles.borderRightWidth);
+  const borderHeight = parseFloat(styles.borderTopWidth) + parseFloat(styles.borderBottomWidth);
+  const availableWidth = stage.clientWidth - paddingWidth - borderWidth;
+  const scale = Math.min(1, availableWidth / 780);
+  const scaledHeight = 360 * scale;
+  nativeFrame.style.transform = `scale(${scale})`;
+  nativeFrame.style.width = '780px';
+  nativeFrame.style.height = '360px';
+  stage.style.height = `${scaledHeight + paddingHeight + borderHeight}px`;
+};
+const fit = () => fitNativeFrame(screen, frame);
 new ResizeObserver(fit).observe(screen);
 fit();
+document.querySelectorAll('.feature-iframe').forEach((featureFrame) => {
+  const frameScreen = featureFrame.parentElement;
+  const fitFeature = () => fitNativeFrame(frameScreen, featureFrame);
+  new ResizeObserver(fitFeature).observe(frameScreen);
+  featureFrame.addEventListener('load', () => {
+    const page = featureFrame.getAttribute('data-page');
+    featureFrame.contentWindow.PhoneBoxDemo?.emit('goto', { page });
+  });
+});
+const startFeatureFrames = () => {
+  document.querySelectorAll('.feature-iframe').forEach((featureFrame) => {
+    if (featureFrame.dataset.started) return;
+    featureFrame.dataset.started = 'true';
+    featureFrame.src = featureFrame.getAttribute('data-src');
+  });
+};
+if ('IntersectionObserver' in window) {
+  const featureObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const featureFrame = entry.target;
+      if (featureFrame.dataset.started) return;
+      featureFrame.dataset.started = 'true';
+      featureFrame.src = featureFrame.getAttribute('data-src');
+      observer.unobserve(featureFrame);
+    });
+  }, { rootMargin: '200px 0px' });
+  document.querySelectorAll('.feature-iframe').forEach((featureFrame) => featureObserver.observe(featureFrame));
+} else {
+  startFeatureFrames();
+}
 const panel = () => frame.contentWindow;
 document.getElementById('prev').onclick = () => panel().onAndroidKey?.('prev');
 document.getElementById('next').onclick = () => panel().onAndroidKey?.('next');
 document.getElementById('overview').onclick = () => panel().openOverview?.();
 const notes = [
   { title: 'Build #143', text: 'main passed in 2m 48s', level: 'ok' },
-  { title: 'Deploy', text: 'Production is live 🚀', level: 'ok' },
+  { title: 'Deploy', text: 'Production is live', level: 'ok' },
   { title: 'Doorbell', text: 'Someone is at the front door', level: 'warn' },
-  { title: 'Disk space', text: 'D: is 95% full', level: 'error' },
+  { title: 'Disk space', text: 'D: is 95% full', level: 'error' }
 ];
-let n = 0;
-document.getElementById('notify').onclick = () => panel().PhoneBoxDemo?.emit('notify', notes[n++ % notes.length]);
+let notificationIndex = 0;
+document.getElementById('notify').onclick = () => panel().PhoneBoxDemo?.emit('notify', notes[notificationIndex++ % notes.length]);
 document.getElementById('approval').onclick = () => panel().PhoneBoxDemo?.ask();
+const themeKey = 'phonebox-redesign-theme';
+const applyTheme = (theme) => {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+    button.setAttribute('aria-pressed', button.getAttribute('data-theme-choice') === theme ? 'true' : 'false');
+  });
+};
+let savedTheme = 'system';
+try { savedTheme = localStorage.getItem(themeKey) || 'system'; } catch (_) {}
+applyTheme(savedTheme);
+document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+  button.onclick = () => {
+    const theme = button.getAttribute('data-theme-choice');
+    applyTheme(theme);
+    try { localStorage.setItem(themeKey, theme); } catch (_) {}
+  };
+});
+const mobileMenuButton = document.getElementById('mobileMenuButton');
+const mobileMenu = document.getElementById('mobileMenu');
+mobileMenuButton.onclick = () => mobileMenu.showModal();
+mobileMenu.addEventListener('click', (event) => {
+  if (event.target === mobileMenu) mobileMenu.close();
+});
+mobileMenu.querySelectorAll('a').forEach((link) => {
+  link.onclick = () => mobileMenu.close();
+});
+mobileMenu.addEventListener('close', () => mobileMenuButton.focus());
+
+const drawTemplateMiniature = async (canvas, templateId) => {
+  const response = await fetch('templates.json', { cache: 'no-store' });
+  if (!response.ok) return;
+  const templates = await response.json();
+  const template = templates.find((item) => item.id === templateId);
+  if (!template) return;
+  const names = {
+    clock: 'Clock',
+    media: 'Now playing',
+    stat: 'Metric tile'
+  };
+  let largest = null;
+  template.widgets.forEach((widget) => {
+    const area = widget.w * widget.h;
+    if (!largest || area > largest.area) largest = { widget, area };
+  });
+  canvas.replaceChildren();
+  template.widgets.forEach((widget) => {
+    const cell = document.createElement('div');
+    cell.className = 'mini-widget';
+    if (widget === largest.widget) cell.classList.add('mini-widget-accent');
+    cell.textContent = names[widget.type] || widget.type;
+    cell.style.gridColumn = `${widget.x + 1} / span ${widget.w}`;
+    cell.style.gridRow = `${widget.y + 1} / span ${widget.h}`;
+    canvas.appendChild(cell);
+  });
+};
+drawTemplateMiniature(document.getElementById('layoutMiniature'), 'home');
+drawTemplateMiniature(document.getElementById('workMiniature'), 'work');
+
+const appNavLinks = Array.from(document.querySelectorAll('.app-nav a[href^="#"]'));
+const updateActiveNav = () => {
+  let current = null;
+  appNavLinks.forEach((link) => {
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target && target.getBoundingClientRect().top <= 96) current = link.getAttribute('href');
+  });
+  appNavLinks.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === current));
+};
+addEventListener('scroll', updateActiveNav, { passive: true });
+updateActiveNav();
 </script>
 </body>
 </html>
