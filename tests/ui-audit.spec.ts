@@ -213,6 +213,12 @@ for (const [width, height] of [[2560, 1300], [1280, 800], [900, 700]]) {
       await page.setViewportSize({ width, height });
       await page.goto(`/settings/${hash}`);
       await page.waitForLoadState('networkidle');
+      if (hash.startsWith('#s/')) {
+        const selectedCard = page.locator('#general .card[data-slug]:visible');
+        const selectedNavigationItem = page.locator('#nav a[aria-current="page"]');
+        await expect(selectedCard, 'a settings route must show exactly its selected card').toHaveCount(1);
+        await expect(selectedCard).toHaveAttribute('data-slug', await selectedNavigationItem.getAttribute('data-slug'));
+      }
       const out = path.resolve(__dirname, '..', 'ui-audit', 'after', `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${width}-top.png`);
       fs.mkdirSync(path.dirname(out), { recursive: true });
       await page.screenshot({ path: out, fullPage: true });

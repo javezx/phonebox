@@ -121,6 +121,8 @@ try {
   --helper-size: 12px;
   --field-inline-min: 112px;
   --field-inline-max: 120px;
+  --field-control-min: 240px;
+  --rule-label-column: 140px;
 }
 :root[data-theme="dark"] {
   --mica: #1c1c1c;
@@ -269,7 +271,7 @@ summary:focus-visible { outline-offset: 0; border-radius: var(--radius-control);
 }
 .field:last-child { border-block-end: 0; }
 .field > label:not(.check) { grid-area: label; color: var(--text-primary); font-size: var(--body-size); line-height: var(--body-line); }
-.field > input, .field > select, .field > .custom-select, .field > textarea, .field > .row { grid-area: control; min-width: 240px; width: 100%; max-width: 100%; }
+.field > input, .field > select, .field > .custom-select, .field > textarea, .field > .row { grid-area: control; min-width: var(--field-control-min); width: 100%; max-width: 100%; }
 .field > .hint { grid-area: description; }
 /* A field inside a two-column grid or inside a row only gets half the card, so it stacks (label, hint, control) at every
    window width. The stacking used to apply only below 1440px, so wide windows overlapped Display name / Latitude / Longitude. */
@@ -282,6 +284,10 @@ summary:focus-visible { outline-offset: 0; border-radius: var(--radius-control);
 .field-wallpaper { grid-template-columns: minmax(280px, 1fr) minmax(420px, 1fr); max-inline-size: 100%; align-items: start; }
 .field-wallpaper > .wallpaper-controls { grid-area: control; width: auto; min-width: 0; }
 .wallpaper-controls { align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.wallpaper-adjustments { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--field-control-min), 1fr)); gap: var(--space-12); flex: 1 1 100%; }
+.wallpaper-adjustments .field-inline { min-inline-size: 0; max-inline-size: none; margin: 0; }
+.field-stack { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "description" "control"; align-items: start; }
+.field-stack > input, .field-stack > select, .field-stack > .custom-select, .field-stack > textarea { min-width: 0; width: 100%; }
 .wallpaper-file { display: none; }
 .field-inline {
   grid-template-columns: minmax(0, 1fr);
@@ -295,7 +301,6 @@ summary:focus-visible { outline-offset: 0; border-radius: var(--radius-control);
 }
 .hint { min-width: 0; overflow-wrap: anywhere; color: var(--text-secondary); font-size: var(--caption-size); line-height: var(--caption-line); }
 .lead-help { margin-block: 0 var(--space-16); color: var(--text-secondary); }
-.pb-short { margin-block: 0 var(--space-4); max-width: 120ch; }
 .lead, .lead-help { font-size: var(--body-size); line-height: var(--body-line); }
 .lead.clamp:not(.open) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lead.long { position: relative; padding-inline-end: var(--space-24); cursor: pointer; }
@@ -644,14 +649,27 @@ table.items td.val { font-family: Consolas, monospace; font-size: 12px; max-widt
 }
 
 /* rules */
-.rule { display: grid; gap: 10px; }
-.rule { gap: var(--space-16); }
-.rule .line { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: center; gap: var(--space-8) var(--space-12); }
+#ruleList { display: grid; gap: var(--space-24); }
+.rule { display: grid; gap: var(--space-16); padding: var(--space-24); }
+.rule .line { display: grid; grid-template-columns: minmax(var(--rule-label-column), var(--rule-label-column)) minmax(0, 1fr); align-items: start; gap: var(--space-8) var(--space-12); }
+.rule .line-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); min-width: 0; }
+.rule-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-12); }
+.rule-title { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
+.rule-title > input { min-width: 0; flex: 1 1 auto; }
+.rule-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.rule .line-controls > * { min-width: 0; }
+.rule .line-controls > .custom-select { flex: 0 1 280px; }
+.rule .line-controls > input.grow { flex: 1 1 220px; }
+.rule .rule-active-state { flex: 0 1 auto; }
+.rule .line-controls .days { flex: none; }
 .rule .line > :not(b) { min-width: 0; }
 .rule .line > b { font-size: 13px; color: var(--text-secondary); font-weight: 600; min-width: 44px; }
 .rule select, .rule input[type=text], .rule input[type=number] { width: auto; min-width: 0; }
 .rule .custom-select { width: auto; min-width: 140px; }
 .rule input.grow { flex: 1 1 180px; }
+.rule-header .switch { flex: none; }
+.rule-actions .danger { border-color: var(--danger); }
+.rule .line.compact { grid-template-columns: minmax(0, 1fr); }
 .rule.off { opacity: .55; }
 .rule .live { font-size: 12px; color: var(--accent); font-weight: 600; }
 .rule .ropts { border-top: 1px solid var(--stroke); padding-top: 8px; display: grid; gap: 8px; }
@@ -662,7 +680,7 @@ table.items td.val { font-family: Consolas, monospace; font-size: 12px; max-widt
 .rule .rgroup { display: grid; gap: 8px; border-inline-start: 2px solid var(--line); padding-inline-start: 10px; margin-inline-start: 4px; }
 .rule .rsub { display: grid; gap: 8px; }
 .rule .rnot { margin-inline-end: 0; font-size: 13px; color: var(--muted); }
-.rule .rdel { margin-inline-start: auto; }
+.rule .rdel { margin: 0; }
 .rule .rsentence { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); padding: 7px 10px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .rule input[aria-invalid="true"] { border-color: var(--danger); }
 .rule .day.on { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
@@ -672,12 +690,28 @@ table.items td.val { font-family: Consolas, monospace; font-size: 12px; max-widt
 .phone-row .row { gap: 10px; align-items: stretch; flex-wrap: wrap; }
 .phone-row .field { flex: 1 1 240px; min-inline-size: 240px; max-inline-size: none; width: auto; }
 .phone-device-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); align-items: start; }
-.phone-device-fields .field { width: 100%; max-width: none; min-inline-size: 0; grid-template-columns: minmax(120px, 1fr) minmax(220px, 220px); }
+.phone-device-fields .field { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "description" "control"; align-content: start; align-items: start; gap: var(--space-4); width: 100%; max-width: none; min-inline-size: 0; }
+.phone-device-fields .field > label:not(.check) { min-height: calc(var(--body-line) * 2); }
+.phone-device-fields .field > .hint { min-height: calc(var(--caption-line) * 2); }
+.phone-device-fields .field > input, .phone-device-fields .field > .custom-select { min-width: 0; width: 100%; }
 .phone-card-header { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: var(--space-12); align-items: start; padding-block-end: var(--space-12); border-block-end: var(--stroke-width) solid var(--stroke); }
 .phone-card-name { min-width: 0; }
 .phone-card-name input { width: 220px; max-width: 100%; }
 .phone-status-chip { min-height: 32px; display: inline-flex; align-items: center; padding-inline: var(--space-12); border: var(--stroke-width) solid var(--stroke); border-radius: var(--radius-control); background: var(--control-fill); color: var(--text-secondary); font-size: var(--caption-size); line-height: var(--caption-line); }
+#controlSettings:not(.solo-off) { display: grid; gap: var(--space-12); }
+.cd-group { display: grid; gap: var(--space-12); padding-block-start: var(--space-16); border-block-start: var(--stroke-width) solid var(--stroke); }
+.cd-group > h4 { margin: 0; font-size: var(--body-size); line-height: var(--body-line); font-weight: 600; }
+.cd-group > .cd-setting-toggle { min-height: 48px; align-items: center; margin: 0; padding-block: var(--space-8); border-block-end: var(--stroke-width) solid var(--stroke); }
+.cd-bindings { display: grid; gap: var(--space-12); }
+.cd-binding { display: grid; gap: var(--space-12); min-width: 0; padding: var(--space-16); border: var(--stroke-width) solid var(--stroke); border-radius: var(--radius-card); background: var(--control-fill); }
+.cd-binding > summary { font-weight: 600; }
+.card#discordCard > .row, .card#steamCard > .row { justify-content: flex-start; }
+.card#discordCard > .row > .switch, .card#steamCard > .row > .switch { order: 0; }
+.card#discordCard > .row > .switch + span, .card#steamCard > .row > .switch + span { order: 1; flex: 0 1 auto; }
 #wifiAdb .field > .row > input { width: auto; min-width: 0; flex: 1 1 0; }
+#wifiAdb .wifi-connect-controls { gap: var(--space-12); }
+#wifiAdb .wifi-connect-actions { gap: var(--space-8); }
+#wifiAdb .wifi-connect-actions > label { margin: 0; }
 .ignored-device-list { display: grid; gap: var(--space-8); margin-block-start: var(--space-8); }
 .ignored-device-row { min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); border-block-end: var(--stroke-width) solid var(--stroke); }
 .ignored-device-row:last-child { border-block-end: 0; }
@@ -835,7 +869,6 @@ input[type=color] { width: 42px; height: 34px; border: 1px solid var(--stroke); 
 [dir="rtl"] #general :is(#nbv, #appearanceSettings output),
 [dir="rtl"] #webhooks :is(.cmdline, .items td.val),
 [dir="rtl"] #advanced #info dd { direction: ltr; unicode-bidi: isolate; }
-[dir="rtl"] #controlSettings .field input[type="checkbox"] { align-self: start; }
 [dir="rtl"] #general #adbFound, [dir="rtl"] #advanced #info dd { overflow-wrap: anywhere; min-width: 0; }
 [dir="rtl"] textarea.json { direction: ltr; text-align: left; overflow: auto; white-space: pre; }
 textarea.json { width: 100%; min-height: 420px; font: 12.5px/1.5 Consolas, "Cascadia Mono", monospace; resize: vertical; }
@@ -865,7 +898,7 @@ section.on { animation: pb-in var(--motion-surface) var(--ease-enter) backwards;
   .row > .field { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "description" "control"; min-inline-size: 240px; }
   .row > .field.field-grow { flex: 1 1 240px; max-inline-size: 100%; }
 }
-@media (max-width: 1100px) { .pages-layout, .ed-cols { grid-template-columns: minmax(0, 1fr); } #pageTabs { position: static; } .grid2 { grid-template-columns: minmax(0, 1fr); } .field { grid-template-columns: minmax(180px, 1fr) minmax(240px, 38%); } .widget-position-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .phone-device-fields { grid-template-columns: minmax(0, 1fr); } .seg { flex-wrap: wrap; } .seg button { flex: 1 1 96px; } .page-header-row { grid-template-columns: 32px minmax(160px, 1fr) minmax(180px, 240px); } .page-arrows { grid-column: 3; justify-self: end; } .page-setting-row { grid-template-columns: minmax(160px, 1fr) minmax(240px, 320px); } }
+@media (max-width: 1100px) { .pages-layout, .ed-cols, .field-wallpaper { grid-template-columns: minmax(0, 1fr); } #pageTabs { position: static; } .grid2 { grid-template-columns: minmax(0, 1fr); } .field { grid-template-columns: minmax(180px, 1fr) minmax(240px, 38%); } .widget-position-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .phone-device-fields { grid-template-columns: minmax(0, 1fr); } .seg { flex-wrap: wrap; } .seg button { flex: 1 1 96px; } .page-header-row { grid-template-columns: 32px minmax(160px, 1fr) minmax(180px, 240px); } .page-arrows { grid-column: 3; justify-self: end; } .page-setting-row { grid-template-columns: minmax(160px, 1fr) minmax(240px, 320px); } }
 @media (max-width: 900px) {
   .grid2 { grid-template-columns: minmax(0, 1fr); }
   .field-wallpaper { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "description" "control"; }
@@ -1047,8 +1080,8 @@ a { color: var(--accent); }
 #idxList::-webkit-scrollbar { width: 6px; }
 #idxList::-webkit-scrollbar-track { background: transparent; }
 #idxList::-webkit-scrollbar-thumb { background: var(--text-tertiary); border-radius: var(--radius-control); }
-.idx-group, .idx-rest { margin-block-end: var(--space-4); }
-.idx-title, .idx-sub {
+.idx-group { margin-block-end: var(--space-4); }
+.idx-title {
   width: 100%;
   min-height: 32px;
   display: flex;
@@ -1065,11 +1098,11 @@ a { color: var(--accent); }
   padding: 6px var(--space-12) 2px;
   cursor: pointer;
 }
-.idx-title:hover:not(:disabled), .idx-sub:hover:not(:disabled) { background: var(--control-hover); color: var(--text-primary); }
-.idx-title:disabled, .idx-sub:disabled { cursor: default; }
-.idx-title .idx-label, .idx-sub .idx-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.idx-title .ico, .idx-sub .ico { display: none; width: 16px; height: 16px; }
-.idx-title::after, .idx-sub::after {
+.idx-title:hover:not(:disabled) { background: var(--control-hover); color: var(--text-primary); }
+.idx-title:disabled { cursor: default; }
+.idx-title .idx-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.idx-title .ico { display: none; width: 16px; height: 16px; }
+.idx-title::after {
   content: "";
   width: 5px;
   height: 5px;
@@ -1079,12 +1112,11 @@ a { color: var(--accent); }
   border-block-end: 1.5px solid currentColor;
   transform: rotate(45deg);
 }
-.idx-title[aria-expanded="false"]::after, .idx-sub[aria-expanded="false"]::after { transform: rotate(-45deg); }
-:root[dir="rtl"] .idx-title[aria-expanded="false"]::after,
-:root[dir="rtl"] .idx-sub[aria-expanded="false"]::after { transform: rotate(135deg); }
+.idx-title[aria-expanded="false"]::after { transform: rotate(-45deg); }
+:root[dir="rtl"] .idx-title[aria-expanded="false"]::after { transform: rotate(135deg); }
 .idx-links { display: grid; gap: 2px; }
 .idx-links[hidden] { display: none; }
-.idx-links a {
+.idx-links a, #idxList > a {
   position: relative;
   min-height: 36px;
   display: flex;
@@ -1097,13 +1129,13 @@ a { color: var(--accent); }
   font-size: var(--body-size);
   line-height: var(--body-line);
 }
-.idx-links a:hover { background: var(--control-hover); color: var(--text-primary); }
-.idx-links a .ico { width: 16px; height: 16px; color: var(--text-secondary); }
-.idx-links a .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.idx-links a .st { flex: none; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-tertiary); font-size: var(--caption-size); }
-.idx-links a.on { background: var(--control-hover); color: var(--text-primary); font-weight: 600; }
-.idx-links a.on .ico { color: var(--accent); }
-.idx-links a.on::before {
+.idx-links a:hover, #idxList > a:hover { background: var(--control-hover); color: var(--text-primary); }
+.idx-links a .ico, #idxList > a .ico { width: 16px; height: 16px; color: var(--text-secondary); }
+.idx-links a .nm, #idxList > a .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.idx-links a .st, #idxList > a .st { flex: none; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-tertiary); font-size: var(--caption-size); }
+.idx-links a.on, #idxList > a.on { background: var(--control-hover); color: var(--text-primary); font-weight: 600; }
+.idx-links a.on .ico, #idxList > a.on .ico { color: var(--accent); }
+.idx-links a.on::before, #idxList > a.on::before {
   content: "";
   position: absolute;
   inset-inline-start: 0;
@@ -1114,9 +1146,8 @@ a { color: var(--accent); }
   background: var(--accent);
   transform: translateY(-50%);
 }
-.idx-links a.idx-off { display: none; }
-.idx-links a[hidden], .idx-links[hidden] { display: none; }
-.idx-rest { margin-block-start: var(--space-16); padding-block-start: var(--space-8); border-block-start: var(--stroke-width) solid var(--stroke); }
+.idx-links a.idx-off, #idxList > a.idx-off { display: none; }
+.idx-links a[hidden], #idxList > a[hidden], .idx-links[hidden] { display: none; }
 #idxEmpty {
   margin: var(--space-8);
   display: grid;
@@ -1393,7 +1424,7 @@ body.solo #general > .card h3 {
 
 /* focus and selection are visible on Mica and on the Layer */
 :focus-visible { outline: none; box-shadow: 0 0 0 var(--focus-outer-width) var(--focus-outer), 0 0 0 calc(var(--focus-outer-width) + var(--stroke-width)) var(--focus-inner); }
-.idx-links a:focus-visible { outline-offset: -2px; }
+.idx-links a:focus-visible, #idxList > a:focus-visible { outline-offset: -2px; }
 #idxFilter:focus-visible, #langSel:focus-visible { outline: none; box-shadow: 0 0 0 var(--focus-outer-width) var(--focus-outer), 0 0 0 calc(var(--focus-outer-width) + var(--stroke-width)) var(--focus-inner); }
 
 @media (min-width: 700px) and (max-width: 899px) {
@@ -1427,8 +1458,8 @@ body.solo #general > .card h3 {
   .switch input:indeterminate + span { background: Highlight; border-color: Highlight; }
   .switch input:indeterminate + span::after { background: HighlightText; }
   .switch input:focus-visible + span { outline: 2px solid Highlight; outline-offset: 2px; box-shadow: none; }
-  .idx-links a.on { outline: 2px solid Highlight; outline-offset: -2px; }
-  .idx-links a.on::before { background: Highlight; forced-color-adjust: none; }
+  .idx-links a.on, #idxList > a.on { outline: 2px solid Highlight; outline-offset: -2px; }
+  .idx-links a.on::before, #idxList > a.on::before { background: Highlight; forced-color-adjust: none; }
   #phoneStatus.problem .ico { color: LinkText; }
   :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; box-shadow: none; }
   .btn.primary, .seg button.on, .rule .day.on { background: Highlight; border-color: Highlight; color: HighlightText; }
@@ -1752,7 +1783,7 @@ body.solo #general > .card h3 {
         <div class="row"><button class="btn sm" id="mqttTest" data-i18n="s.test">Test</button><span class="hint" id="mqttState" role="status"></span></div>
       </div>
 
-      <div class="card" data-status="discord.enabled" data-area="connections">
+      <div class="card" id="discordCard" data-status="discord.enabled" data-area="connections">
         <h3 data-i18n="s.discord.title">Discord</h3>
         <div class="row setting-row"><label class="switch"><input type="checkbox" data-bind="discord.enabled"><span></span></label> <span data-i18n="s.discord.enable">Connect to the Discord app on this PC (for the Discord widget)</span></div>
         <p class="hint section-description" data-i18n="s.discord.hint">Create an application at discord.com/developers/applications, add the redirect http://127.0.0.1 under OAuth2, and copy its client ID and secret here. Discord asks you to approve PhoneBox once. If it refuses the login, add your account under the application's App Testers. Step by step: docs/DISCORD.md.</p>
@@ -1768,7 +1799,7 @@ body.solo #general > .card h3 {
         <p class="hint" style="margin:0" data-i18n="s.discord.chatHint">Sends the text of the channels you open in the Discord widget — and, while a Discord quick view widget is on screen, the chosen chat or your active voice channel or call — to the phone. Asks Discord for permission to read messages, so Discord asks you to approve PhoneBox once more. The text stays in memory only (never in a file or the log) and is gone when Discord disconnects or this is turned off. If you decline, only the chat stays off.</p>
       </div>
 
-      <div class="card" data-status="steam.enabled" data-area="connections">
+      <div class="card" id="steamCard" data-status="steam.enabled" data-area="connections">
         <h3 data-i18n="s.steam.title">Steam</h3>
         <div class="row setting-row"><label class="switch"><input type="checkbox" data-bind="steam.enabled" aria-labelledby="steamEnabledLabel"><span></span></label> <span id="steamEnabledLabel" data-i18n="s.steam.enable">Connect Steam (for the Steam friends widget)</span></div>
         <p class="hint section-description" data-i18n="s.steam.hint">Create a user Web API key at steamcommunity.com/dev/apikey and enter your SteamID64 or profile URL. Custom profile names are resolved when saved; only the SteamID64 is stored. Your profile's friend list must be visible to this API key for GetFriendList; make Game details public to show games. The key stays on this computer. Step by step: docs/STEAM.md.</p>
@@ -1890,7 +1921,7 @@ body.solo #general > .card h3 {
               <p class="hint"><a class="sensor-source-link" href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases">LibreHardwareMonitor</a><span id="lhmSetup"></span></p>
             </div>
           </div>
-          <div class="field" id="lhmPortField">
+          <div class="field field-stack" id="lhmPortField">
             <label for="lhmPort" data-i18n="s.lhm.port">Port</label>
             <input id="lhmPort" type="number" min="1" max="65535" required data-bind="libreHardwareMonitorPort">
           </div>
@@ -1963,18 +1994,20 @@ body.solo #general > .card h3 {
             <input class="wallpaper-file" type="file" id="wallpaperFile" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
             <button class="btn sm" type="button" id="wallpaperUpload" data-i18n="s.display.wallpaperUpload">Choose a picture…</button>
             <button class="btn sm" type="button" id="wallpaperRemove" data-i18n="s.k.remove" style="display:none">Remove</button>
-            <div class="field field-inline"><label data-i18n="s.display.wallpaperDim">Darken (%)</label><input type="number" min="0" max="90" data-bind="display.wallpaper.dim" data-type="int"></div>
-            <div class="field field-inline"><label data-i18n="s.display.wallpaperBlur">Blur (px)</label><input type="number" min="0" max="20" data-bind="display.wallpaper.blur" data-type="int"></div>
+            <div class="wallpaper-adjustments">
+              <div class="field field-inline"><label data-i18n="s.display.wallpaperDim">Darken (%)</label><input type="number" min="0" max="90" data-bind="display.wallpaper.dim" data-type="int"></div>
+              <div class="field field-inline"><label data-i18n="s.display.wallpaperBlur">Blur (px)</label><input type="number" min="0" max="20" data-bind="display.wallpaper.blur" data-type="int"></div>
+            </div>
           </div>
           <span class="hint" data-i18n="s.display.wallpaperHint">A JPEG, PNG or WEBP picture (up to 4 MB) behind every page. It is saved at once; Darken and Blur are saved with the other settings.</span></div>
-        <div class="field field-narrow"><label data-i18n="s.display.orientation">Orientation</label>
+        <div class="field field-narrow field-stack"><label data-i18n="s.display.orientation">Orientation</label>
           <select data-bind="display.orientation"><option value="landscape" data-i18n="s.display.orientation.landscape">Landscape</option><option value="portrait" data-i18n="s.display.orientation.portrait">Portrait</option><option value="auto" data-i18n="s.display.orientation.auto">Follow the phone</option></select>
           <span class="hint" data-i18n="s.display.orientationHint">You design pages in landscape; in portrait the panel arranges the widgets by itself, top to bottom. Tablets use the same pages, just bigger.</span></div>
         <label class="check"><input type="checkbox" data-bind="display.tabletRows" id="tabletRowsOpt"> <span data-i18n="s.display.tabletRows">More rows on a tablet</span></label>
         <span class="hint" style="display:block;margin:-4px 0 10px" data-i18n="s.display.tabletRowsHint">A landscape tablet keeps the 12 columns and gets more rows (about 8 to 10, from its screen), so a page holds more widgets; upright, it packs 12 across. Widgets below the top 6 rows show only on a tablet: a phone leaves them out without a sign. Update the PhoneBox app on the tablet first, as an older app squeezes those widgets onto extra rows.</span>
         <div class="field field-narrow"><label for="weekStart" data-i18n="s.display.weekStart">First day of the week</label>
           <select id="weekStart" data-bind="display.weekStart"><option value="monday" data-i18n="s.display.weekStart.monday">Monday</option><option value="sunday" data-i18n="s.display.weekStart.sunday">Sunday</option><option value="auto" data-i18n="s.display.weekStart.auto">Follow the display language</option></select></div>
-          <div class="field" style="max-width:460px">
+          <div class="field field-stack" style="max-width:460px">
             <label data-i18n="s.display.standby">Power standby</label>
             <select data-bind="display.standby">
               <option value="off" data-i18n="s.display.standby.off">Off: hold the screen while the panel runs</option>
@@ -1984,7 +2017,7 @@ body.solo #general > .card h3 {
             <span class="hint" data-i18n="s.display.standbyShortHint">Sleep the panel and wake it when the computer returns.</span>
             <details class="lead-help"><summary data-i18n="s.js.learnMore">Learn more</summary><p class="hint" data-i18n="s.display.standbyHint">When the computer comes back, PhoneBox wakes the phone and opens the panel. A swipe-only lock screen is dismissed automatically. If the phone is protected by a PIN or pattern, you must still unlock it yourself. While standby is on, PhoneBox turns off Android's stay-awake-while-charging setting and restores it when standby is turned off. Standby only acts on the phone named under Phone connection › Phone to use; with no phone chosen it does nothing.</p></details>
           </div>
-          <div class="field" style="max-width:170px">
+          <div class="field field-stack" style="max-width:170px">
             <label data-i18n="s.display.standbyGrace">Standby grace (s)</label>
             <input type="number" data-bind="display.standbyGraceSec" data-type="int" min="3" max="600" step="1">
             <span class="hint" data-i18n="s.display.standbyGraceHint">Absorbs a reboot or a network hiccup.</span>
@@ -2365,9 +2398,13 @@ body.solo #general > .card h3 {
           </div>
           <div class="field">
             <label for="wifiAdbAddress" data-i18n="s.conn.wifiAddress">Connection IP address and port</label>
-            <input type="text" id="wifiAdbAddress" placeholder="192.168.1.20:41000" autocomplete="off" spellcheck="false" maxlength="64">
-            <div class="row" style="gap:10px"><button class="btn sm" type="button" id="wifiAdbConnect" data-i18n="s.conn.wifiConnect">Connect</button>
-              <label class="row" style="gap:6px;font-size:13px"><input type="checkbox" id="wifiAdbRemember"> <span data-i18n="s.conn.wifiRemember">Remember this phone</span></label></div>
+            <div class="row wifi-connect-controls">
+              <input type="text" id="wifiAdbAddress" placeholder="192.168.1.20:41000" autocomplete="off" spellcheck="false" maxlength="64">
+              <div class="row wifi-connect-actions">
+                <button class="btn sm" type="button" id="wifiAdbConnect" data-i18n="s.conn.wifiConnect">Connect</button>
+                <label class="row"><input type="checkbox" id="wifiAdbRemember"> <span data-i18n="s.conn.wifiRemember">Remember this phone</span></label>
+              </div>
+            </div>
           </div>
         </div>
         <p class="hint" id="wifiAdbStatus" role="status" aria-live="polite"></p>
@@ -5839,7 +5876,8 @@ function renderPhones() {
           h('select', { id: fid('homePage'), 'data-field': 'homePage', onchange: (e) => { entry(ph.id).homePage = e.target.value || null; changed(); } },
             h('option', { value: '' }, t('s.phones.homeDefault')),
             ...cfg.pages.filter((p) => p.id && (all || chosen.includes(p.id))).map((p) =>
-              h('option', { value: p.id, selected: p.id === conf?.homePage }, plain(p.title))))),
+              h('option', { value: p.id, selected: p.id === conf?.homePage }, plain(p.title)))),
+          h('span', { class: 'hint', 'aria-hidden': 'true' })),
         h('div', { class: 'field', style: { flex: '1 1 240px', maxWidth: 'none' } },
           h('label', { for: fid('idleDimMin') }, t('s.phones.idleDim')),
           h('input', {
@@ -5866,7 +5904,8 @@ function renderPhones() {
           },
             h('option', { value: '', selected: conf?.pixelShift == null }, t('s.phones.homeDefault')),
             h('option', { value: 'true', selected: conf?.pixelShift === true }, t('s.phones.on')),
-            h('option', { value: 'false', selected: conf?.pixelShift === false }, t('s.phones.off'))))));
+            h('option', { value: 'false', selected: conf?.pixelShift === false }, t('s.phones.off'))),
+          h('span', { class: 'hint', 'aria-hidden': 'true' }))));
   }));
   renderBlockedPhones();
 }
@@ -7334,6 +7373,10 @@ function ruleReleaseProblem(c) {
 
 function ruleCard(r, i) {
   const set = (k, v, rerender = false) => { r[k] = v; changed(); if (rerender) renderRules(); };
+  const ruleLine = (label, ...controls) => h('div', { class: 'line' },
+    h('b', {}, label), h('div', { class: 'line-controls' }, ...controls));
+  const compactLine = (...controls) => h('div', { class: 'line compact' },
+    h('div', { class: 'line-controls' }, ...controls));
   const sel = (value, options, onchange) => h('select', { onchange: (e) => onchange(e.target.value) },
     ...Object.entries(options).map(([k, v]) => h('option', { value: k, selected: k === value }, tl(typeof v === 'string' ? v : v.label))));
   const text = (key, placeholder, cls = '') => h('input', { type: 'text', class: ['match', 'key', 'during'].includes(key) ? cls + ' technical-input' : cls, value: r[key] ?? '', placeholder, oninput: (e) => set(key, e.target.value || null) });
@@ -7389,8 +7432,8 @@ function ruleCard(r, i) {
   const newCondition = () => ({ when: 'session-waiting' });
   const full = () => ruleConditionCount(r) >= RULE_MAX_CONDITIONS;
   // a group's conditions, one line each, a group inside it as its own box; depth counts the groups around them
-  const groupBox = (g, depth) => h('div', { class: 'rgroup' },
-    ...(g.conditions || []).map((c, k) => {
+  const groupBox = (g, depth) => {
+    const conditions = (g.conditions || []).map((c, k) => {
       const remove = h('button', { class: 'btn sm rdel', title: t('s.r.removeCondition'), 'aria-label': t('s.r.removeCondition'), onclick: () => {
         g.conditions.splice(k, 1);
         if (!g.conditions.length && g !== r) {
@@ -7406,16 +7449,19 @@ function ruleCard(r, i) {
         }
         changed(); renderRules();
       } }, '×');
-      if (isRuleGroup(c)) return h('div', { class: 'rsub' }, h('div', { class: 'line' }, notBox(c), groupSel(c), remove), groupBox(c, depth + 1));
-      return h('div', { class: 'line' }, notBox(c), trigSel(c), ...condFields(c), remove);
-    }),
-    h('div', { class: 'line' },
-      h('button', { class: 'btn sm', disabled: full(), onclick: () => { g.conditions.push(newCondition()); changed(); renderRules(); } }, t('s.r.addCondition')),
-      depth < RULE_MAX_DEPTH ? h('button', { class: 'btn sm', disabled: ruleConditionCount(r) + 2 > RULE_MAX_CONDITIONS,
-        onclick: () => { g.conditions.push({ when: g.when === 'all' ? 'any' : 'all', conditions: [newCondition()] }); changed(); renderRules(); } }, t('s.r.addGroup')) : null));
+      if (isRuleGroup(c)) return h('div', { class: 'rsub' }, compactLine(notBox(c), groupSel(c), remove), groupBox(c, depth + 1));
+      return compactLine(notBox(c), trigSel(c), ...condFields(c), remove);
+    });
+    const addCondition = h('button', { class: 'btn sm', disabled: full(), onclick: () => { g.conditions.push(newCondition()); changed(); renderRules(); } }, t('s.r.addCondition'));
+    const addGroup = depth < RULE_MAX_DEPTH
+      ? h('button', { class: 'btn sm', disabled: ruleConditionCount(r) + 2 > RULE_MAX_CONDITIONS,
+        onclick: () => { g.conditions.push({ when: g.when === 'all' ? 'any' : 'all', conditions: [newCondition()] }); changed(); renderRules(); } }, t('s.r.addGroup'))
+      : null;
+    return h('div', { class: 'rgroup' }, ...conditions, compactLine(addCondition, addGroup));
+  };
   const whenLine = isRuleGroup(r)
-    ? [h('div', { class: 'line' }, h('b', {}, t('s.r.when')), notBox(r), groupSel(r)), groupBox(r, 1)]
-    : [h('div', { class: 'line' }, h('b', {}, t('s.r.when')), notBox(r), trigSel(r), ...condFields(r),
+    ? [ruleLine(t('s.r.when'), notBox(r), groupSel(r)), groupBox(r, 1)]
+    : [ruleLine(t('s.r.when'), notBox(r), trigSel(r), ...condFields(r),
       h('button', { class: 'btn sm', title: t('s.r.addConditionHint'), onclick: () => {
         const first = takeCondition(r);
         r.when = 'all'; r.conditions = [first, newCondition()];
@@ -7445,29 +7491,32 @@ function ruleCard(r, i) {
     } }, tl(l))));
   const opts = h('details', { class: 'ropts', open: !!(r.days || r.during || r.forSec || r.holdSec || r.cooldownMin || (r.priority ?? 5) !== 5 || r.countdownSec != null) },
     h('summary', {}, t('s.r.options'), h('span', { class: 'hint' }, ' ' + ruleSummary(r))),
-    h('div', { class: 'line' }, h('b', {}, t('s.r.only')), dayBtns, h('span', { class: 'hint' }, t('s.r.between')), text('during', t('s.r.allDay'))),
-    h('div', { class: 'line' }, h('b', {}, t('s.r.wait')), h('span', { class: 'hint' }, t('s.r.actWhenLasts')), num('forSec', 0, 3600), h('span', { class: 'hint' }, t('s.r.thenRest')), num('cooldownMin', 0, 1440),
+    ruleLine(t('s.r.only'), dayBtns),
+    ruleLine(t('s.r.between'), text('during', t('s.r.allDay'))),
+    ruleLine(t('s.r.wait'), h('span', { class: 'hint' }, t('s.r.actWhenLasts')), num('forSec', 0, 3600), h('span', { class: 'hint' }, t('s.r.thenRest')), num('cooldownMin', 0, 1440),
       h('span', { class: 'hint' }, t('s.r.minBeforeAgain'))),
-    h('div', { class: 'line' }, h('b', {}, t('s.r.hold')), h('span', { class: 'hint' }, t('s.r.holdKeep')), num('holdSec', 0, 3600),
+    ruleLine(t('s.r.hold'), h('span', { class: 'hint' }, t('s.r.holdKeep')), num('holdSec', 0, 3600),
       h('span', { class: 'hint' }, t('s.r.holdAfter'))),
-    r.then === 'goto' ? h('div', { class: 'line' }, h('b', {}, t('s.r.page')), h('span', { class: 'hint' }, t('s.r.priority')),
+    r.then === 'goto' ? ruleLine(t('s.r.page'), h('span', { class: 'hint' }, t('s.r.priority')),
       sel(String(r.priority ?? 5), PRIORITIES[r.priority ?? 5] ? PRIORITIES : { ...PRIORITIES, [r.priority]: String(r.priority) }, (v) => set('priority', +v)),
       h('span', { class: 'hint' }, '· ' + t('s.r.countdown')), num('countdownSec', 0, 30, 56), h('span', { class: 'hint' }, t('s.r.countdownEmpty', { n: cfg.display.switchCountdownSec ?? 3 }))) : null);
 
   const live = activeRules.includes(r.id);
   const sentence = h('p', { class: 'rsentence' }, ruleSentence(r));
   const card = h('div', { class: 'card rule' + (r.enabled === false ? ' off' : '') },
-    h('div', { class: 'line' },
-      h('label', { class: 'switch', title: t('s.r.enabled') }, h('input', { type: 'checkbox', checked: r.enabled !== false, onchange: (e) => set('enabled', e.target.checked, true) }), h('span')),
-      h('input', { type: 'text', class: 'grow', value: r.name || '', placeholder: t('s.r.namePlaceholder'), oninput: (e) => set('name', e.target.value) }),
-      live ? h('span', { class: 'live' }, '● ' + t('s.r.activeNow')) : null,
-      r.then !== 'night' ? h('button', { class: 'btn sm', title: t('s.r.runOnce'), onclick: async () => {
+    h('div', { class: 'rule-header' },
+      h('div', { class: 'rule-title' },
+        h('label', { class: 'switch', title: t('s.r.enabled') }, h('input', { type: 'checkbox', checked: r.enabled !== false, onchange: (e) => set('enabled', e.target.checked, true) }), h('span')),
+        h('input', { type: 'text', value: r.name || '', placeholder: t('s.r.namePlaceholder'), oninput: (e) => set('name', e.target.value) }),
+        live ? h('span', { class: 'live rule-active-state' }, t('s.r.activeNow')) : null),
+      h('div', { class: 'rule-actions' },
+        r.then !== 'night' ? h('button', { class: 'btn sm', title: t('s.r.runOnce'), onclick: async () => {
         const res = await fetch('/api/rules/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(r) });
         toast(res.ok ? t('s.r.done') : t('s.js.couldNotRun'), !res.ok);
       } }, t('s.r.test')) : null,
-      h('button', { class: 'btn sm danger', onclick: () => { cfg.rules.splice(i, 1); renderRules(); changed(); } }, t('s.r.del'))),
+        h('button', { class: 'btn sm danger', onclick: () => { cfg.rules.splice(i, 1); renderRules(); changed(); } }, t('s.r.del')))),
     ...whenLine,
-    h('div', { class: 'line' }, h('b', {}, t('s.r.then')), sel(r.then, ACTIONS, (v) => { if (v === 'goto' && !cfg.pages.some((p) => p.id === r.page)) r.page = cfg.pages[0]?.id || null; set('then', v, true); }), ...act),
+    ruleLine(t('s.r.then'), sel(r.then, ACTIONS, (v) => { if (v === 'goto' && !cfg.pages.some((p) => p.id === r.page)) r.page = cfg.pages[0]?.id || null; set('then', v, true); }), ...act),
     r.then === 'night' ? h('span', { class: 'hint' }, t('s.r.onlyWhileNight')) :
       r.then !== 'notify' ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: r.whileActive !== false, onchange: (e) => set('whileActive', e.target.checked) }),
         r.then === 'goto' ? t('s.r.onlyWhileGoto') : r.then === 'shortcut' ? t('s.r.onlyWhileShortcut') : t('s.r.onlyWhileValue')) : null,
@@ -8212,6 +8261,7 @@ function renderControlSettings() {
     if (type === 'checkbox') input.checked = !!obj[key];
     const sync = () => { obj[key] = type === 'checkbox' ? input.checked : type === 'number' ? Number(input.value) : input.value; changed(); };
     input.oninput = input.onchange = sync;
+    if (type === 'checkbox') return h('label', { class: 'check cd-setting-toggle' }, input, label);
     return h('div', {class:'field'},h('label',{},label),input);
   };
   const request = async (path, method='POST') => {
@@ -8221,7 +8271,12 @@ function renderControlSettings() {
   const btn = (text, fn) => h('button',{class:'btn',type:'button',onclick:async e=>{
     const b=e.currentTarget;b.disabled=true;try{await fn();}catch(error){toast(error.message,true);}finally{b.disabled=false;}
   }},text);
-  root.replaceChildren(h('h3',{},'Control Deck'),h('p',{class:'hint'},t('s.cd.lead')));
+  const audioGroup = h('section', { class: 'cd-group' }, h('h4', {}, tc('Audio')));
+  const safetyGroup = h('section', { class: 'cd-group' }, h('h4', {}, tc('Safety')));
+  const integrationsGroup = h('section', { class: 'cd-group' }, h('h4', {}, t('s.area.integrations')));
+  const bindingsGroup = h('section', { class: 'cd-group' });
+  root.replaceChildren(h('h3',{},'Control Deck'),h('p',{class:'hint'},t('s.cd.lead')),
+    audioGroup, safetyGroup, integrationsGroup, bindingsGroup);
   // Listen to PC audio: which output is captured. A saved output that is not connected stays listed and selected.
   const listenTo=h('select',{'aria-label':t('s.cd.listenDevice'),onchange:e=>{c.listenDevice=e.target.value;changed();}});
   // outputs is null while the computer's outputs are not known (loading, a failed read, audio unavailable)
@@ -8240,8 +8295,10 @@ function renderControlSettings() {
   const listen = osName === 'linux'
     ? [field(t('s.cd.audio'),c,'linuxListening','checkbox'),h('p',{class:'hint'},t('s.cd.linuxListeningHint'))]
     : [field(t('s.cd.audio'),c,'allowListening','checkbox')];
-  root.append(...listen,listenField,field(t('s.cd.power'),c,'allowPower','checkbox'),field(t('s.cd.radioLogos'),c,'allowOnlineRadioLogos','checkbox'),
-    field(t('s.cd.linuxLevels'),c,'linuxLevels','checkbox'),h('p',{class:'hint'},t('s.cd.linuxLevelsHint')));
+  audioGroup.append(...listen, listenField, field(t('s.cd.linuxLevels'),c,'linuxLevels','checkbox'),
+    h('p',{class:'hint'},t('s.cd.linuxLevelsHint')));
+  safetyGroup.append(field(t('s.cd.power'),c,'allowPower','checkbox'));
+  integrationsGroup.append(field(t('s.cd.radioLogos'),c,'allowOnlineRadioLogos','checkbox'));
   // Spotify wants the redirect address when the app is created, before there is a Client ID: shown from the start (#914)
   const spotify=h('details',{id:'spotifyConn',ontoggle:()=>{spotifyOpen=spotify.open;}},h('summary',{},t('s.cd.spotifyConn')));
   spotify.open=spotifyOpen;
@@ -8269,7 +8326,7 @@ function renderControlSettings() {
     h('p',{class:'hint',id:'spotifyResult','aria-live':'polite'}),
     // library widget needs a reconnect (#1283)
     h('p',{class:'hint',id:'spotifyLibraryNote',hidden:true},t('s.cd.spotifyLibraryReconnect')));
-  root.append(spotify);
+  integrationsGroup.append(spotify);
   // Smart Stack children count too, like the agent's Widgets(enabledPagesOnly)
   const kids=w=>{ if(w.type!=='stack') return []; let a=w.options?.widgets; if(typeof a==='string') try{ a=JSON.parse(a); }catch(e){ a=[]; }
     return Array.isArray(a)?a.filter(x=>x && x.enabled!==false && x.active!==false):[]; };
@@ -8289,8 +8346,8 @@ function renderControlSettings() {
       // and a loaded playlist list no longer applies
       input.addEventListener('input',()=>{plexCheckSeq.n++;plexStatus.textContent='';plexRefresh();}); return f; }),
     btn(t('s.cd.plexCheck'),()=>{if(!plexSaved()){plexCheckSeq.n++;plexStatus.textContent=t('s.js.saveFirst');return;}plexGet('plex/check',plexCheckSeq,plexStatus,t('s.cd.plexChecking'),j=>{plexStatus.textContent=j.connected?(j.error||t('s.cd.connected')):j.error||t('s.cd.notConnected');});}),plexStatus);
-  root.append(plex);
-  const integration=h('details',{},h('summary',{},t('s.cd.audioInt')),field(t('s.cd.mixerExe'),c,'mixerExecutable'),field(t('s.cd.mixerDll'),c,'mixerLibrary'));root.append(integration);
+  integrationsGroup.append(plex);
+  const integration=h('details',{},h('summary',{},t('s.cd.audioInt')),field(t('s.cd.mixerExe'),c,'mixerExecutable'),field(t('s.cd.mixerDll'),c,'mixerLibrary'));audioGroup.append(integration);
   const hintsRaw={shortcut:'Target: existing shortcut ID.',app:'Target: application shortcut ID.',macro:'Target: macro shortcut ID.',snippet:'Target: text shortcut ID.',meeting:'Target: meeting shortcut ID.',discord:'Target: Discord shortcut ID.',focus:'Target: work/focus macro shortcut ID.',project:'Target: folder/project shortcut ID.',keys:'Target: chord, e.g. Ctrl+Shift+M.',text:'Target: text to type.',task:'Target: executable shortcut ID. Output remains on the computer.',server:'Target: executable shortcut ID. Stop affects only the process started by this control.',sound:'Target: full sound file path. Device: output ID. Value: volume 0–100.',radio:'Target: direct HTTP(S) stream or Windows-only HLS (.m3u8) URL. Device: output ID. Value: volume 0–100.',playlist:'Target: spotify:playlist:… (also album, track or episode).',midi:'Target: hex MIDI bytes, e.g. B0 07 {value}. Device: numeric output port. Value: 0–127.',osc:'Target: OSC address, e.g. /volume. Device: host:port. Value: whole number (sent as an OSC float).',service:'Target: Windows service name. Argument: start, stop, restart.',workflow:'Target: owner/repo. Argument: workflow filename. Device: optional branch/ref.','window-layout':'Target: process name. Argument: left, right, center, max.','display-profile':'Target: monitor ID. Argument: JSON with width, height, hz, optional x/y.','audio-route':"Target: process.exe (Windows) or the application's name (Linux). Device: output ID. Requires SoundVolumeView on Windows or pactl on Linux.",mixer:'Target: Strip[0].Gain or Bus[0].Gain. Value: −60 to 12 dB.','mixer-mute':'Target: Strip[0].Mute (or supported toggle). Value: 0 or 1.',presentation:'Target: POWERPNT or soffice. Argument: start, next, prev, end, blank.'};
   const hints = Object.fromEntries(Object.entries(hintsRaw).map(([k, v]) => [k, tl(v)]));
   hints['plex-playlist'] = t('s.cd.plexPlaylistHint');
@@ -8299,8 +8356,9 @@ function renderControlSettings() {
   const radioDetails = h('details', {}, h('summary', {}, t('s.cd.stations')),
     h('p', { class: 'hint' }, t('s.cd.stationsHint')),
     stationFilter, stationList);
-  root.append(radioDetails);
-  const actions = h('div'); root.append(h('h4', {}, t('s.cd.bindings')), actions);
+  integrationsGroup.append(radioDetails);
+  const actions = h('div', { class: 'cd-bindings' });
+  bindingsGroup.append(h('h4', {}, t('s.cd.bindings')), actions);
 
   let renderStations = () => {};
   const moveRadio = (fromIdx, toIdx) => {
@@ -8385,7 +8443,7 @@ function renderControlSettings() {
     plexPickers.clear();
     actions.replaceChildren(...c.actions.map((a) => {
       if (a.enabled === undefined) a.enabled = true;
-      const box = h('details', {}, h('summary', {}, a.label || a.id));
+      const box = h('details', { class: 'cd-binding' }, h('summary', {}, a.label || a.id));
       const kind = h('select', { 'aria-label': t('s.cd.controlKind') }, ...Object.keys(hints).map((k) => h('option', { value: k, selected: a.kind === k }, k)));
       const hint = h('p', { class: 'hint' }, hints[a.kind] || t('s.cd.selectKind'));
       const iconField = field(t('s.cd.iconUrl'), a, 'icon');
@@ -8420,7 +8478,7 @@ function renderControlSettings() {
     renderStations();
   };
   renderActions();
-  root.append(btn(t('s.cd.addControl'), () => { c.actions.push({ id: 'control-' + crypto.randomUUID().slice(0, 8), label: t('s.cd.newControl'), kind: 'shortcut', target: '', value: 75, enabled: true }); changed(); renderActions(); actions.lastChild.open = true; }));
+  bindingsGroup.append(btn(t('s.cd.addControl'), () => { c.actions.push({ id: 'control-' + crypto.randomUUID().slice(0, 8), label: t('s.cd.newControl'), kind: 'shortcut', target: '', value: 75, enabled: true }); changed(); renderActions(); actions.lastChild.open = true; }));
 
   const radioDir = h('details', {}, h('summary', {}, t('s.cd.radioImportTitle')));
   const countrySelect = h('select', { 'aria-label': t('s.cd.country'), style: { minWidth: '200px' } }, h('option', { value: '' }, t('s.cd.loadCountriesFirst')));
@@ -8518,11 +8576,11 @@ function renderControlSettings() {
     ),
     checkReport
   );
-  root.append(radioDir);
-  root.append(h('details',{},h('summary',{},t('s.cd.availableShortcutIds')),h('p',{class:'hint'},t('s.cd.createShortcutsFirst')),...cfg.shortcuts.map(s=>h('div',{},s.id+' — '+s.label))));
-  const profiles=h('div');root.append(h('h4',{},t('s.cd.profilesTitle')),profiles);
+  integrationsGroup.append(radioDir);
+  bindingsGroup.append(h('details',{},h('summary',{},t('s.cd.availableShortcutIds')),h('p',{class:'hint'},t('s.cd.createShortcutsFirst')),...cfg.shortcuts.map(s=>h('div',{},s.id+' — '+s.label))));
+  const profiles=h('div', { class: 'cd-bindings' });bindingsGroup.append(h('h4',{},t('s.cd.profilesTitle')),profiles);
   const renderProfiles=()=>profiles.replaceChildren(...c.profiles.map(p=>{
-    const box=h('details',{},h('summary',{},p.label || p.id));
+    const box=h('details',{class:'cd-binding'},h('summary',{},p.label || p.id));
     box.append(field(t('s.cd.profileId'),p,'id'),field(t('s.cd.profileLabel'),p,'label'),field(t('s.cd.overrideOutput'),p,'output'),field(t('s.cd.overrideInput'),p,'input'));
     const levels=h('details',{},h('summary',{},t('s.cd.capturedLevelsTitle')));
     for(const level of p.levels || []) levels.append(h('p',{class:'hint'},level.kind+': '+level.id),field(tc('Volume'),level,'volume','number'),field(tc('Muted'),level,'muted','checkbox'));
@@ -8532,9 +8590,9 @@ function renderControlSettings() {
     list.oninput=list.onchange=syncActions;
     box.append(h('label',{},t('s.cd.controlIds')),list,h('p',{class:'hint'},t('s.cd.capturedLevels',{ n: (p.levels?.length || 0) })),btn(t('s.cd.removeProfile'),()=>{c.profiles=c.profiles.filter(x=>x!==p);changed();renderProfiles();}));return box;
   }));renderProfiles();
-  root.append(btn(t('s.cd.captureProfile'),async()=>{c.profiles.push(await request('capture'));changed();renderProfiles();profiles.lastChild.open=true;}),btn(t('s.cd.addProfile'),()=>{c.profiles.push({id:'profile-'+crypto.randomUUID().slice(0,8),label:t('s.cd.newRoutine'),levels:[],defaults:{},actions:[]});changed();renderProfiles();profiles.lastChild.open=true;}));
+  bindingsGroup.append(btn(t('s.cd.captureProfile'),async()=>{c.profiles.push(await request('capture'));changed();renderProfiles();profiles.lastChild.open=true;}),btn(t('s.cd.addProfile'),()=>{c.profiles.push({id:'profile-'+crypto.randomUUID().slice(0,8),label:t('s.cd.newRoutine'),levels:[],defaults:{},actions:[]});changed();renderProfiles();profiles.lastChild.open=true;}));
   const hardware=h('pre',{style:{maxHeight:'240px',overflow:'auto',whiteSpace:'pre-wrap'}});
-  root.append(btn(t('s.cd.listDeviceIds'),async()=>{
+  bindingsGroup.append(btn(t('s.cd.listDeviceIds'),async()=>{
     const d=await request('state','GET');hardware.textContent=[...(d.audio?.devices || []).map(i=>i.direction+': '+i.name+'\n'+i.id),...(d.monitors || []).map(i=>'Monitor: '+i.name+'\n'+i.id),...(d.midi || []).map(i=>'MIDI: '+i.name+'\n'+i.id)].join('\n\n');if(d.hardwareLoading)hardware.textContent+='\n'+t('s.cd.discoveryRunning');
   }),hardware);
 }
@@ -8683,18 +8741,6 @@ function syncLhmPortVisibility() {
 $('lhmAdvanced').addEventListener('toggle', syncLhmPortVisibility);
 // tc() with {name} placeholders filled in after the lookup; a declaration so code above may call it too
 function condenseLongDescriptions() {
-  const splitAt = (text) => {
-    const clean = (text || '').replace(/\s+/g, ' ').trim();
-    if (clean.length <= 120) return clean;
-    const slice = clean.slice(0, 120);
-    const space = slice.lastIndexOf(' ');
-    return (space > 90 ? slice.slice(0, space) : slice).trimEnd() + '…';
-  };
-  for (const details of document.querySelectorAll('.pb-condensed')) {
-    const full = details.querySelector('.pb-full');
-    const short = details.parentElement?.querySelector('.pb-short');
-    if (full && short) short.textContent = splitAt(full.textContent);
-  }
   for (const el of document.querySelectorAll('p.hint, p.section-description, p.lead, span.section-description, span.hint')) {
     if (el.closest('.pb-condensed') || el.closest('details')) continue;
     const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
@@ -8702,18 +8748,13 @@ function condenseLongDescriptions() {
     const full = el.cloneNode(true);
     full.className = 'hint pb-full';
     full.removeAttribute('style');
-    const short = document.createElement('p');
-    short.className = 'hint pb-short';
-    short.textContent = splitAt(text);
     const details = document.createElement('details');
     details.className = 'lead-help pb-condensed';
     const summary = document.createElement('summary');
     summary.setAttribute('data-i18n', 's.js.learnMore');
     summary.textContent = t('s.js.learnMore');
     details.append(summary, full);
-    const wrapper = document.createElement('div');
-    wrapper.append(short, details);
-    el.replaceWith(wrapper);
+    el.replaceWith(details);
   }
 }
 
@@ -9135,7 +9176,8 @@ function fillDefaults() {
   cfg.codexBar ??= { providers: DEFAULT_PROVIDERS, rotate: true, pageSize: 2, rotateInterval: 8 };
   for (const [k, v] of Object.entries({ language: 'auto', hour12: false, idleReturnSec: 90, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30, keepAwake: true, openOnConnect: true,
     finishVibrationPattern: 'default', finishVibrationStrength: 'default',
-    showSeconds: true, weekStart: 'monday', vibrate: true, finishToast: true, finishToastSec: 3, finishSound: false, approvalSound: false, notifySound: false, finishTone: 'rising', approvalTone: 'beeps', notifyTone: 'beeps', finishSoundVolume: 70, volumeKeys: true, artTint: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, orientation: 'landscape', tabletRows: false, theme: 'default', accent: '#2dd4bf' })) cfg.display[k] ??= v;
+    showSeconds: true, weekStart: 'monday', vibrate: true, finishToast: true, finishToastSec: 3, finishSound: false, approvalSound: false, notifySound: false, finishTone: 'rising', approvalTone: 'beeps', notifyTone: 'beeps', finishSoundVolume: 70, volumeKeys: true, artTint: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, orientation: 'landscape', tabletRows: false, theme: 'default', accent: '#2dd4bf',
+    controlsSide: 'none', pageBar: 'dots', pageBarSide: 'bottom', standby: 'off', standbyGraceSec: 30 })) cfg.display[k] ??= v;
   cfg.charge ??= { enabled: false, min: 50, max: 80, method: 'ha' };
   cfg.steam ??= { enabled: false };
   cfg.slack ??= { enabled: false };
@@ -10539,10 +10581,10 @@ function indexRow(href, slug, title) {
   return a;
 }
 
-function indexGroup(id, title, more = false) {
+function indexGroup(id, title) {
   const items = h('div', { class: 'idx-links', id: 'idx-links-' + id });
   const area = AREAS.find((item) => item.id === id);
-  const toggle = h('button', { type: 'button', class: more ? 'idx-sub' : 'idx-title',
+  const toggle = h('button', { type: 'button', class: 'idx-title',
     id: 'idx-toggle-' + id, 'aria-controls': items.id },
     icon(area?.icon || 'folders', 'm'),
     h('span', { class: 'idx-label' }, title));
@@ -10553,7 +10595,7 @@ function indexGroup(id, title, more = false) {
     setIndexCollapsed(id, open);
     filterIndex(query);
   });
-  const group = h('div', { class: more ? 'idx-rest' : 'idx-group' }, toggle, items);
+  const group = h('div', { class: 'idx-group' }, toggle, items);
   group.dataset.area = id;
   return { group, items };
 }
@@ -10571,6 +10613,14 @@ function buildIndex({ keepView = false } = {}) {
   for (const card of generalCards()) card.dataset.slug = slugOf(card);
   host.textContent = '';
   for (const area of AREAS) {
+    if (area.id === 'updates') {
+      for (const card of generalCards().filter((c) => c.dataset.area === area.id)) {
+        const row = indexRow('#s/' + area.id + '/' + card.dataset.slug, card.dataset.slug, cardTitle(card));
+        row.dataset.search = (card.textContent || '').replace(/\s+/g, ' ').trim();
+        host.append(row);
+      }
+      continue;
+    }
     const { group, items } = indexGroup(area.id, t(area.key));
     if (area.id === 'layout') {
       for (const id of LAYOUT_ROWS) items.append(indexRow('#' + id, '', t('s.nav.' + id)));
@@ -10584,9 +10634,7 @@ function buildIndex({ keepView = false } = {}) {
     }
     host.append(group);
   }
-  const { group: rest, items } = indexGroup('more', t('s.idx.more'), true);
-  for (const id of LEGACY_ROWS) items.append(indexRow('#' + id, '', t('s.nav.' + id)));
-  host.append(rest);
+  for (const id of LEGACY_ROWS) host.append(indexRow('#' + id, '', t('s.nav.' + id)));
   refreshIndexStatus();
   filterIndex(query);
   markIndex({ reveal: !keepView });
@@ -10647,7 +10695,7 @@ function revealIndexRow(row) {
 function filterIndex(query) {
   const needle = (query || '').trim().toLowerCase();
   let shown = 0;
-  document.querySelectorAll('#idxList .idx-group, #idxList .idx-rest').forEach((group) => {
+  document.querySelectorAll('#idxList .idx-group').forEach((group) => {
     let visible = 0;
     const toggle = group.firstElementChild;
     // an area's name matches only from the start of one of its words, so "on" doesn't list every Connections row
@@ -10666,6 +10714,12 @@ function filterIndex(query) {
     toggle.disabled = !!needle;
     group.querySelector('.idx-links').hidden = !expanded;
     shown += visible;
+  });
+  document.querySelectorAll('#idxList > a').forEach((row) => {
+    const matches = !needle || (row.textContent || '').toLowerCase().includes(needle)
+      || (row.dataset.search || '').toLowerCase().includes(needle);
+    row.hidden = !matches || row.classList.contains('idx-off');
+    if (!row.hidden) shown++;
   });
   const empty = $('idxEmpty');
   if (empty) empty.hidden = shown > 0 || !needle;

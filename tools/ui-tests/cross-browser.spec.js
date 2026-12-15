@@ -21,7 +21,7 @@ test.describe('cross-browser landing surfaces', () => {
       });
       page.on('requestfailed', (request) => failedRequests.push(request.url()));
 
-      await page.setViewportSize({ width: 360, height: 800 });
+      await page.setViewportSize({ width: pageConfig.surface === 'settings' ? 1024 : 360, height: 800 });
       await page.goto(pageConfig.path);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 

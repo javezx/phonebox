@@ -17,7 +17,7 @@ module.exports = defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { browserName: 'chromium' }, testIgnore: '**/cross-browser.spec.js' },
+    { name: 'chromium', use: { browserName: 'chromium' } },
     { name: 'firefox', use: { browserName: 'firefox' }, testMatch: '**/cross-browser.spec.js' },
     { name: 'webkit', use: { browserName: 'webkit' }, testMatch: '**/cross-browser.spec.js' }
   ],
