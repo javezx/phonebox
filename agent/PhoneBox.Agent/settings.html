@@ -7162,6 +7162,7 @@ function applyLanguageUi(langPref) {
   if ($('langSel')) $('langSel').value = I18n.getPref();
   if ($('displayLangSel')) $('displayLangSel').value = I18n.getPref();
   I18n.applyDom();
+  document.querySelectorAll('.custom-select').forEach((select) => select._sync?.());
   condenseLongDescriptions();
   for (const button of document.querySelectorAll('button[data-i18n]'))
     button.textContent = button.textContent.replace(/^[+\uFF0B]\s*/, '');
