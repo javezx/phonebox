@@ -57,42 +57,50 @@ const pages = [
 async function overlap(page: Page) {
   return page.evaluate(() => {
     const sel = 'label,p,span,h1,h2,h3,h4,legend,small,input,textarea,button,[role="combobox"],[role="checkbox"],[role="switch"]';
-    const visibleRect = (e: Element) => {
+    const visibleRects = (e: Element) => {
       if (typeof e.checkVisibility === 'function' && !e.checkVisibility()) return null;
       const s = getComputedStyle(e);
       if (s.display === 'none' || s.visibility === 'hidden' || s.opacity === '0') return null;
-      const bounds = e.getBoundingClientRect();
-      const rect = { left: bounds.left, top: bounds.top, right: bounds.right, bottom: bounds.bottom };
+      const rects = [...e.getClientRects()].map((bounds) => ({
+        left: bounds.left, top: bounds.top, right: bounds.right, bottom: bounds.bottom,
+      }));
+      if (!rects.length) return null;
       for (let parent = e.parentElement; parent; parent = parent.parentElement) {
         const style = getComputedStyle(parent);
         const clip = parent.getBoundingClientRect();
-        if (style.overflowX !== 'visible') {
-          rect.left = Math.max(rect.left, clip.left + parent.clientLeft);
-          rect.right = Math.min(rect.right, clip.left + parent.clientLeft + parent.clientWidth);
+        for (const rect of rects) {
+          if (style.overflowX !== 'visible') {
+            rect.left = Math.max(rect.left, clip.left + parent.clientLeft);
+            rect.right = Math.min(rect.right, clip.left + parent.clientLeft + parent.clientWidth);
+          }
+          if (style.overflowY !== 'visible') {
+            rect.top = Math.max(rect.top, clip.top + parent.clientTop);
+            rect.bottom = Math.min(rect.bottom, clip.top + parent.clientTop + parent.clientHeight);
+          }
         }
-        if (style.overflowY !== 'visible') {
-          rect.top = Math.max(rect.top, clip.top + parent.clientTop);
-          rect.bottom = Math.min(rect.bottom, clip.top + parent.clientTop + parent.clientHeight);
-        }
-        if (rect.right - rect.left <= 1 || rect.bottom - rect.top <= 1) return null;
       }
-      return rect;
+      const visible = rects.filter((rect) => rect.right - rect.left > 1 && rect.bottom - rect.top > 1);
+      return visible.length ? visible : null;
     };
     const els = [...document.querySelectorAll(sel)]
       .filter((e) => !e.closest('[data-allow-overlap]'))
       .filter((e) => e.matches('input,textarea,button,[role="combobox"],[role="checkbox"],[role="switch"]') || (e.textContent || '').trim().length > 0)
-      .map((element) => ({ element, rect: visibleRect(element) }))
-      .filter((entry): entry is { element: Element; rect: { left: number; top: number; right: number; bottom: number } } => !!entry.rect);
+      .map((element) => ({ element, rects: visibleRects(element) }))
+      .filter((entry): entry is { element: Element; rects: { left: number; top: number; right: number; bottom: number }[] } => !!entry.rects);
     const describe = (e: Element) =>
       `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}[${(e.textContent || (e as HTMLInputElement).value || '').trim().slice(0, 30)}]`;
     const bad: string[] = [];
     for (let i = 0; i < els.length; i++) {
       for (let j = i + 1; j < els.length; j++) {
-        const { element: a, rect: ra } = els[i], { element: b, rect: rb } = els[j];
+        const { element: a, rects: ra } = els[i], { element: b, rects: rb } = els[j];
         if (a.contains(b) || b.contains(a)) continue;
-        const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
-        const h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
-        if (w > 2 && h > 2) bad.push(`${describe(a)} overlaps ${describe(b)}`);
+        for (const rectA of ra) {
+          for (const rectB of rb) {
+            const w = Math.min(rectA.right, rectB.right) - Math.max(rectA.left, rectB.left);
+            const h = Math.min(rectA.bottom, rectB.bottom) - Math.max(rectA.top, rectB.top);
+            if (w > 2 && h > 2) bad.push(`${describe(a)} overlaps ${describe(b)}`);
+          }
+        }
       }
     }
     return bad;
@@ -101,7 +109,8 @@ async function overlap(page: Page) {
 
 async function auditDropdowns(page: Page, name: string, width: number) {
   const allDropdowns = page.locator('.custom-select');
-  const dropdowns = page.locator('.custom-select:visible');
+  const dropdowns = page.locator('.custom-select:visible:not(.disabled)');
+  const disabledDropdowns = page.locator('.custom-select:visible.disabled');
   const closedStates = await allDropdowns.evaluateAll((elements) => elements.map((element) => {
     const root = element as HTMLElement;
     const trigger = root.querySelector(':scope > .custom-select-trigger');
@@ -122,6 +131,10 @@ async function auditDropdowns(page: Page, name: string, width: number) {
     state.childCount === 2 && state.triggerCount === 1 && state.menuHidden &&
     state.strayChildren === 0 && !state.optionsOutsideMenu),
   'closed Selects must contain only a trigger and hidden menu').toBe(true);
+  const disabledStates = await disabledDropdowns.evaluateAll((elements) => elements.every((element) =>
+    element.getAttribute('aria-disabled') === 'true' &&
+    (element.querySelector('.custom-select-menu') as HTMLElement | null)?.hidden));
+  expect(disabledStates, 'disabled Selects must remain closed and announce their state').toBe(true);
 
   if (name === 'Pages' && width === 2560) {
     const languageValues = await page.evaluate(() => {

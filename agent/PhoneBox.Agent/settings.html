@@ -269,8 +269,10 @@ summary:focus-visible { outline-offset: 0; border-radius: var(--radius-control);
 .field > .hint { grid-area: description; }
 /* A field inside a two-column grid or inside a row only gets half the card, so it stacks (label, hint, control) at every
    window width. The stacking used to apply only below 1440px, so wide windows overlapped Display name / Latitude / Longitude. */
-.grid2 > .field, .row > .field { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "description" "control"; min-inline-size: 0; }
-.grid2 > .field > input, .grid2 > .field > .custom-select, .row > .field > input, .row > .field > .custom-select { min-width: 0; }
+.grid2 > .field, .grid2 > div > .field, .row > .field { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "description" "control"; min-inline-size: 0; }
+.grid2 > .field > input, .grid2 > .field > .custom-select, .grid2 > .field > textarea, .grid2 > .field > .row,
+.grid2 > div > .field > input, .grid2 > div > .field > .custom-select, .grid2 > div > .field > textarea, .grid2 > div > .field > .row,
+.row > .field > input, .row > .field > .custom-select { min-width: 0; }
 .field > .check { grid-column: 1 / -1; width: 100%; margin: 0; }
 .field > .stack-list, .field > .stack-dropzone, .field > .stack-quick-add { grid-column: 1 / -1; }
 .field-wallpaper { grid-template-columns: minmax(280px, 1fr) minmax(420px, 1fr); max-inline-size: 100%; align-items: start; }
@@ -617,6 +619,7 @@ table.items td.val { font-family: Consolas, monospace; font-size: 12px; max-widt
 .phone-card-name { min-width: 0; }
 .phone-card-name input { width: 220px; max-width: 100%; }
 .phone-status-chip { min-height: 32px; display: inline-flex; align-items: center; padding-inline: var(--space-12); border: var(--stroke-width) solid var(--stroke); border-radius: var(--radius-control); background: var(--control-fill); color: var(--text-secondary); font-size: var(--caption-size); line-height: var(--caption-line); }
+#wifiAdb .field > .row > input { width: auto; min-width: 0; flex: 1 1 0; }
 .ignored-device-list { display: grid; gap: var(--space-8); margin-block-start: var(--space-8); }
 .ignored-device-row { min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); border-block-end: var(--stroke-width) solid var(--stroke); }
 .ignored-device-row:last-child { border-block-end: 0; }
@@ -2170,16 +2173,18 @@ body.solo #general > .card h3 {
         <div class="grid2" id="wifiAdb">
           <div class="field">
             <label for="wifiAdbPairAddress" data-i18n="s.conn.wifiPairAddress">Pairing IP address and port</label>
-            <input type="text" id="wifiAdbPairAddress" placeholder="192.168.1.20:37000" autocomplete="off" spellcheck="false" maxlength="64">
+            <div class="row"><input type="text" id="wifiAdbPairAddress" placeholder="192.168.1.20:37000" autocomplete="off" spellcheck="false" maxlength="64">
+              <button class="btn sm" type="button" id="wifiAdbPair" data-i18n="s.conn.wifiPair">Pair</button></div>
+          </div>
+          <div class="field">
             <label for="wifiAdbCode" data-i18n="s.conn.wifiPairCode">Pairing code</label>
             <!-- text, not password: a one-time code that a password manager must not offer to save -->
             <input type="text" id="wifiAdbCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" spellcheck="false" placeholder="123456">
-            <div><button class="btn sm" type="button" id="wifiAdbPair" data-i18n="s.conn.wifiPair">Pair</button></div>
           </div>
           <div class="field">
             <label for="wifiAdbAddress" data-i18n="s.conn.wifiAddress">Connection IP address and port</label>
-            <input type="text" id="wifiAdbAddress" placeholder="192.168.1.20:41000" autocomplete="off" spellcheck="false" maxlength="64">
-            <div><button class="btn sm" type="button" id="wifiAdbConnect" data-i18n="s.conn.wifiConnect">Connect</button></div>
+            <div class="row"><input type="text" id="wifiAdbAddress" placeholder="192.168.1.20:41000" autocomplete="off" spellcheck="false" maxlength="64">
+              <button class="btn sm" type="button" id="wifiAdbConnect" data-i18n="s.conn.wifiConnect">Connect</button></div>
           </div>
         </div>
         <p class="hint" id="wifiAdbStatus" role="status" aria-live="polite"></p>
