@@ -1,6 +1,6 @@
 # Settings UI repair checklist
 
-Final Chromium audit: 149 passed (49 routes at 2560×1300, 1280×800, and 900×700, plus two shared-Select behavior tests). Screenshot captures are in `ui-audit/after/`. The 900 px viewport is below the settings shell's 1024 px minimum, so horizontal scrolling is expected there.
+Final Chromium audit: 149 passed in 2.2 minutes (49 routes at 2560×1300, 1280×800, and 900×700, plus two shared-Select behavior tests). Every settings route asserts that exactly its selected card is visible. Dropdown screenshots intentionally show the first Select open; the audit verifies all Selects are closed before opening the popup. Top/bottom and popup contact sheets were reviewed at all three widths, and the translated popup was checked separately. Screenshot captures are in `ui-audit/after/`. The 900 px viewport is below the settings shell's 1024 px minimum, so horizontal scrolling is expected there.
 
 | Page | Route | Priority | Final screenshot verdict |
 |---|---|---|---|
