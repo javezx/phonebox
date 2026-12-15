@@ -2508,14 +2508,6 @@ function ensureCustomSelects(root = document) {
 
 ensureCustomSelects();
 new MutationObserver(() => ensureCustomSelects()).observe(document.documentElement, { childList: true, subtree: true });
-if (window.PhoneBoxI18n?.applyDom) {
-  const baseApplyDom = window.PhoneBoxI18n.applyDom;
-  window.PhoneBoxI18n.applyDom = (...args) => {
-    const result = baseApplyDom(...args);
-    document.querySelectorAll('.custom-select').forEach((el) => el._sync?.());
-    return result;
-  };
-}
 
 // Interface chrome uses Lucide icons (https://lucide.dev, ISC license) inlined below, so the page
 // works offline and needs no icon font on old WebViews. ISC license text:
