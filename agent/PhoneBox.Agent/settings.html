@@ -1146,14 +1146,18 @@ body.nav-open { overflow: hidden; }
 /* the layer: a rounded corner where it meets the pane */
 main {
   min-width: 0;
-  min-height: calc(100vh - var(--hdr-h));
-  min-height: calc(100dvh - var(--hdr-h));
+  height: calc(100vh - var(--hdr-h) - var(--bar-h));
+  height: calc(100dvh - var(--hdr-h) - var(--bar-h));
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--space-16);
   background: var(--layer);
   border: var(--stroke-width) solid var(--stroke);
   border-block-end: 0;
   border-inline-end: 0;
   border-start-start-radius: var(--radius-card);
-  padding: var(--space-32) var(--space-24) calc(var(--bar-h) + var(--space-32)) var(--space-40);
+  padding: var(--space-32) var(--space-24) var(--space-32) var(--space-40);
 }
 main > section, #connectionInfoBar, #crumb { max-width: var(--content-max); }
 
@@ -3413,7 +3417,7 @@ function renderPageEditor() {
           h('div', { class: 'page-setting-control' },
             h('button', { class: 'btn sm' + (isHome(p) ? ' on' : ''), title: t('s.js.homePageHint'),
               onclick: () => { if (!p.id) { toast(t('s.js.saveFirstForId'), true); return; } cfg.display.homePage = p.id; renderPageEditor(); changed(); } },
-              icon('home', 'm'), isHome(p) ? t('s.js.homePage') : t('s.js.makeHome')))),
+                ...(isHome(p) ? [] : [icon('home', 'm')]), isHome(p) ? t('s.js.homePage') : t('s.js.makeHome')))),
         h('div', { class: 'page-setting-row' },
           h('div', { class: 'page-setting-copy' }, h('b', {}, t('s.js.backHomeAfter')), h('span', { class: 'hint' }, t('s.js.backHomeAfterHint'))),
           h('select', { class: 'page-setting-control', onchange: (e) => { p.idleSec = e.target.value === '' ? null : +e.target.value; changed(); } },
@@ -8631,7 +8635,10 @@ function route({ keepView = false } = {}) {
   condenseLongDescriptions();
   markIndex({ reveal: !keepView });
   if (id === 'webhooks') loadPushed();
-  if (focused && !keepView) window.scrollTo(0, 0);
+  if (focused && !keepView) {
+    const content = document.querySelector('main');
+    if (content) content.scrollTop = 0;
+  }
   fitLeads();
 }
 window.addEventListener('hashchange', () => route());

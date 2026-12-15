@@ -7,6 +7,7 @@
 | Hint text was placed after grid controls instead of in the description track | `settings.html` `.field > .hint`, `.field > .row`, Ping and AI quota markup | 08, 12, r2-01, r2-10 |
 | Native select popups inherited browser colors | `settings.html` `select`, `option`, `optgroup`, `:root[data-theme]` | r2-07 |
 | Settings bootstrap stopped before navigation initialized | `settings.html` tried to replace `PhoneBoxI18n.applyDom`, but the exported i18n API is frozen; the resulting exception aborted the initializer | current 2560px capture |
+| The fixed command bar covered page content at the viewport edge | `main` flowed with the document while `.command-bar` was fixed over it, so content and resize affordances could occupy the same viewport rectangle | current 2560px and 1280px captures |
 | Checkboxes, switches and rules used inconsistent sizes or pill radii | `settings.html` `.check input`, `.switch`, `.rule .day` | 07, 11, r2-04, r2-08 |
 | Buttons and page action groups had no shared 32 px anatomy | `settings.html` `.btn`, `.action-row`, `.page-action-primary`, `.page-action-home`, News feed markup | 02, 06, 09, r2-03, r2-09 |
 | Long descriptions stayed visible in dense cards | `settings.html` `condenseLongDescriptions()`, `.pb-short`, `.pb-condensed`; long Description markup | r2-05, r2-06, r2-08 |
