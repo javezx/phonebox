@@ -433,6 +433,57 @@ input:focus, select:focus, textarea:focus { border-block-end-color: var(--accent
 .row:has(> .switch + span):not(:has(> input[type="number"])) > .switch + span { order: 0; flex: 1; min-width: 0; }
 
 /* pages: layout editor */
+#pages {
+  --pages-space-1: var(--space-4);
+  --pages-space-2: var(--space-8);
+  --pages-space-3: var(--space-12);
+  --pages-space-4: var(--space-16);
+  --pages-space-6: var(--space-24);
+  --pages-control-height: var(--control-height);
+  --pages-card-padding-block: var(--space-16);
+  --pages-card-padding-inline: var(--space-24);
+}
+#pages .pages-card { min-width: 0; padding: var(--pages-card-padding-block) var(--pages-card-padding-inline); }
+#pages .pages-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pages-space-2);
+  min-width: 0;
+  margin-block-end: var(--pages-space-2);
+}
+#pages .pages-card-header > h3 { min-width: 0; margin: 0; }
+#pages #palSearch { flex: 1 1 auto; width: auto; min-width: 0; max-width: 100%; }
+#pages .pages-setting-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "label control" "description control";
+  gap: var(--pages-space-1) var(--pages-space-6);
+  min-width: 0;
+  max-width: 100%;
+}
+#pages .pages-setting-row > label:not(.check), #pages .pages-setting-row > .hint { min-width: 0; }
+#pages .pages-setting-row > input,
+#pages .pages-setting-row > select,
+#pages .pages-setting-row > .custom-select,
+#pages .pages-setting-row > textarea,
+#pages .pages-setting-row > .row {
+  grid-area: control;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: var(--pages-control-height);
+}
+#pages .pages-setting-row--compact {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "label" "control";
+  align-items: start;
+  gap: var(--pages-space-1);
+  min-height: 0;
+  padding-block: var(--pages-space-1);
+}
+#pages .custom-select { min-width: 0; max-width: 100%; }
+#pages .custom-select-trigger { min-width: 0; width: 100%; max-width: 100%; }
 .pages-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; align-items: start; }
 #pageTabs { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 4px; }
 .ptab { min-height: var(--control-height); display: flex; align-items: center; gap: var(--space-8); padding: var(--space-4) var(--space-8); border-radius: var(--radius-control); cursor: pointer; border: var(--stroke-width) solid transparent; user-select: none; }
@@ -2731,8 +2782,13 @@ function ensureCustomSelect(native) {
         native.value = option.dataset.value;
         sync();
         close();
-        if (typeof native.onchange === 'function') native.onchange({ target: native, currentTarget: native });
-        if (typeof native.oninput === 'function') native.oninput({ target: native, currentTarget: native });
+        if (custom.closest('#pages')) {
+          native.dispatchEvent(new Event('input', { bubbles: true }));
+          native.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+          if (typeof native.onchange === 'function') native.onchange({ target: native, currentTarget: native });
+          if (typeof native.oninput === 'function') native.oninput({ target: native, currentTarget: native });
+        }
         custom.dispatchEvent(new CustomEvent('change', { bubbles: true }));
       });
       menu.append(option);
@@ -2758,7 +2814,7 @@ function ensureCustomSelect(native) {
     menu.style.position = 'fixed';
     menu.style.left = left + 'px';
     menu.style.top = top + 'px';
-    menu.style.width = Math.max(rect.width, 240) + 'px';
+    menu.style.width = (custom.closest('#pages') ? rect.width : Math.max(rect.width, 240)) + 'px';
   };
   const close = () => {
     custom.classList.remove('open');
@@ -3019,6 +3075,7 @@ const WIDGET_ICON_BY_TYPE = {
   'discord-bar': 'volume-2',
   'discord-chat': 'message-square',
   'discord-pings': 'bell',
+  mail: 'mail',
   clipboard: 'notebook-pen',
   'computer-time': 'clock',
   steam: 'gamepad-2',
@@ -3037,6 +3094,7 @@ const WIDGET_ICON_BY_TYPE = {
   quotaring: 'target',
   sessions: 'bot',
   github: 'github',
+  gitea: 'github',
   trello: 'folders',
   'github-stars': 'star',
   note: 'notebook-pen',
@@ -3051,9 +3109,11 @@ const WIDGET_ICON_BY_TYPE = {
   pcswitch: 'monitor',
   batteries: 'headphones',
   ha: 'house',
+  'ha-voice': 'mic',
   hadash: 'house',
   push: 'radio-tower',
   klipper: 'printer',
+  jellyfin: 'clapperboard',
   bambu: 'printer',
   octoprint: 'printer',
   websites: 'globe',
@@ -3137,6 +3197,8 @@ const WIDGET_ICON_BY_TYPE = {
   'plex-playlists': 'music-2',
   'media-favorites': 'sliders-horizontal',
   'meeting-timer': 'sliders-horizontal',
+  'phone-queue': 'music-2',
+  'hermes-office': 'bot',
   'prayer-times': 'alarm-clock',
 };
 const widgetIconName = (type) => WIDGET_ICON_BY_TYPE[type] || 'app-window';
@@ -3153,7 +3215,7 @@ const rich = (text) => {
     if (m.index > last) frag.append(s.slice(last, m.index));
     last = m.index + m[0].length;
     // Add text spacing only when something follows the icon.
-    frag.append(icon(EMOJI_ICON[m[1]], s.slice(last).trim() ? 'm' : ''));
+    frag.append(icon(EMOJI_ICON[normalizeEmoji(m[0])], s.slice(last).trim() ? 'm' : ''));
   }
   if (last < s.length) frag.append(s.slice(last));
   return frag;
@@ -3823,10 +3885,10 @@ function renderPageEditor() {
   $('peRest').replaceChildren(
     h('p', { class: 'hint layout-hint', style: { margin: '6px 0 14px' } }, t('s.js.layoutHint')),
     h('div', { class: 'ed-cols' },
-      h('div', { class: 'card', id: 'inspector' }),
-      h('div', { class: 'card pal-card', id: 'palCard' }, h('div', { class: 'row', style: { justifyContent: 'space-between', marginBottom: '8px' } }, h('h3', { style: { margin: 0 } }, t('s.js.addWidget')),
+      h('div', { class: 'card pages-card', id: 'inspector' }),
+      h('div', { class: 'card pal-card pages-card', id: 'palCard' }, h('div', { class: 'row pages-card-header' }, h('h3', {}, t('s.js.addWidget')),
         h('input', { type: 'search', id: 'palSearch', placeholder: t('s.js.searchWidgets', { n: catalog.widgets.length }), 'aria-label': t('s.js.searchWidgets', { n: catalog.widgets.length }),
-          value: palQuery, style: { width: '210px' },
+          value: palQuery,
           oninput: (e) => { palQuery = e.target.value; renderPalette(); },
           onkeydown: (e) => { if (e.key === 'ArrowDown') { const first = $('palette').querySelector('.pal'); if (first) { e.preventDefault(); first.focus(); } } } })),
       h('p', { class: 'hint pal-hint' }, t('s.js.palDropHint')),
@@ -4267,7 +4329,7 @@ function renderPalette() {
       ondragend: () => { palDrag = null; $('canvas')?.querySelectorAll('.cell.drop-ok, .cell.drop-no').forEach((c) => c.classList.remove('drop-ok', 'drop-no')); },
       onclick: () => addWidget(d)
     },
-      h('span', { class: 'pal-ico' }, rich(d.icon)), h('span', {}, h('b', {}, d.name), h('small', {}, d.desc),
+      h('span', { class: 'pal-ico' }, icon(widgetIconName(d.type))), h('span', {}, h('b', {}, d.name), h('small', {}, d.desc),
         d.plugin ? h('small', { class: 'pal-plugin' }, t('s.plugins.mark', { name: d.plugin.name })) : null,
         h('em', { class: 'pal-meta' }, size + (onPages ? ' · ' + t('s.js.palOnPages', { n: onPages }) : ''))));
   };
@@ -4421,7 +4483,7 @@ function renderInspector() {
   const autoPlan = () => (uprightOn() && !ownUpright(p) ? uprightPlan(p) : null);
   const shownPlan = autoPlan();
   const at = shownPlan ? shownPlan.get(w) : place(w);
-  const num = (key, label, min, max) => h('div', { class: 'field', style: { flex: '1' } }, h('label', {}, label),
+  const num = (key, label, min, max) => h('div', { class: 'field pages-setting-row pages-setting-row--compact', style: { flex: '1' } }, h('label', {}, label),
     h('input', { type: 'number', min, max, value: at ? at[key] : '', disabled: !at, onchange: (e) => {
       const start = autoPlan();
       const cur = start ? start.get(w) : place(w);
@@ -4435,7 +4497,7 @@ function renderInspector() {
       cur[key] = v; changed(); renderCanvas();
     } }));
   box.replaceChildren(
-    h('div', { class: 'row', style: { justifyContent: 'space-between', marginBottom: '8px' } },
+    h('div', { class: 'row pages-card-header' },
       h('h3', { style: { margin: 0 } }, d.plugin ? [d.icon + ' ' + d.name, h('small', { class: 'hint', style: { display: 'block', fontWeight: 'normal' } }, t('s.plugins.mark', { name: d.plugin.name }))] : rich(`${d.icon} ${d.name}`)),
       h('div', { class: 'row', style: { gap: '6px' } },
         ...(at ? [h('button', { class: 'btn sm', title: uprightOn() && gridLib.landscapePlace(w) ? t('s.js.leaveOffUprightHint') : undefined, onclick: () => {
@@ -4710,7 +4772,7 @@ function optionField(w, o, onValChange) {
   };
   const d = widgetDef(w.type);
   const label = optionLabel(w, d, o);
-  const field = (...kids) => h('div', { class: 'field' }, h('label', {}, label), ...kids);
+  const field = (...kids) => h('div', { class: 'field pages-setting-row' }, h('label', {}, label), ...kids);
   switch (o.type) {
     case 'bool':
       {

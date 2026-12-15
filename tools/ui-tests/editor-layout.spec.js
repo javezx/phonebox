@@ -147,6 +147,85 @@ test('the widget list stays beside a long inspector and scrolls inside its own b
   await expect(page.locator('#palette .pal').first()).toBeVisible();
 });
 
+test('widget option dropdowns and their flyout stay inside the inspector', async ({ page }) => {
+  const types = ['stat', 'media', 'trackpad', 'discord', 'audio-mixer'];
+  for (const width of [1024, 1280, 1920, 2560]) {
+    await open(page, { widgets: [{ id: 'sample', type: 'stat', x: 0, y: 0, w: 3, h: 2, options: { metric: 'cpu' } }], width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Pages overflows at ${width}px`).toBe(true);
+    for (const type of types) {
+      await page.evaluate((type) => {
+        const d = widgetDef(type);
+        cfg.pages[0].widgets = [{ id: 'sample', type, x: 0, y: 0, w: d.w, h: d.h, options: defaultOptions(type) }];
+        selWidget = 0;
+        renderInspector();
+      }, type);
+      await expect(page.locator('#widget-panel-settings .custom-select').first()).toBeVisible();
+      const bounds = await page.evaluate(() => {
+        const card = document.querySelector('#inspector').getBoundingClientRect();
+        return [...document.querySelectorAll('#widget-panel-settings .field .custom-select')].map((control) => {
+          const field = control.closest('.field').getBoundingClientRect();
+          const trigger = control.querySelector('.custom-select-trigger').getBoundingClientRect();
+          return {
+            field: [field.left, field.right],
+            control: [control.getBoundingClientRect().left, control.getBoundingClientRect().right],
+            trigger: [trigger.left, trigger.right],
+            card: [card.left, card.right],
+          };
+        });
+      });
+      expect(bounds.length, `${type} at ${width}px`).toBeGreaterThan(0);
+      for (const item of bounds) {
+        const boundsMessage = `${type} at ${width}px: ${JSON.stringify(item)}`;
+        expect(item.control[0], boundsMessage).toBeGreaterThanOrEqual(item.field[0] - 1);
+        expect(item.control[1], boundsMessage).toBeLessThanOrEqual(item.field[1] + 1);
+        expect(item.trigger[0], boundsMessage).toBeGreaterThanOrEqual(item.field[0] - 1);
+        expect(item.trigger[1], boundsMessage).toBeLessThanOrEqual(item.field[1] + 1);
+        expect(item.control[0], boundsMessage).toBeGreaterThanOrEqual(item.card[0] - 1);
+        expect(item.control[1], boundsMessage).toBeLessThanOrEqual(item.card[1] + 1);
+      }
+
+      if (type === 'stat') {
+        const positionFields = await page.evaluate(() => [...document.querySelectorAll('#widget-panel-settings .widget-position-row .pages-setting-row')]
+          .map((field) => {
+            const fieldRect = field.getBoundingClientRect(), inputRect = field.querySelector('input').getBoundingClientRect();
+            return { field: [fieldRect.left, fieldRect.right], input: [inputRect.left, inputRect.right] };
+          }));
+        for (const item of positionFields) {
+          expect(item.input[0], `position input at ${width}px: ${JSON.stringify(item)}`).toBeGreaterThanOrEqual(item.field[0] - 1);
+          expect(item.input[1], `position input at ${width}px: ${JSON.stringify(item)}`).toBeLessThanOrEqual(item.field[1] + 1);
+        }
+        const trigger = page.locator('#widget-panel-settings .custom-select-trigger').first();
+        await trigger.click();
+        const flyout = await page.evaluate(() => {
+          const trigger = document.querySelector('#widget-panel-settings .custom-select-trigger').getBoundingClientRect();
+          const menu = document.querySelector('#widget-panel-settings .custom-select-menu:not([hidden])').getBoundingClientRect();
+          const card = document.querySelector('#inspector').getBoundingClientRect();
+          return { trigger: [trigger.left, trigger.right], menu: [menu.left, menu.right], card: [card.left, card.right] };
+        });
+        expect(Math.abs(flyout.menu[0] - flyout.trigger[0])).toBeLessThan(1);
+        expect(Math.abs(flyout.menu[1] - flyout.trigger[1])).toBeLessThan(1);
+        expect(flyout.menu[1]).toBeLessThanOrEqual(flyout.card[1] + 1);
+        await trigger.click();
+      }
+    }
+  }
+});
+
+test('a saved widget dropdown value survives reload with its page layout', async ({ page }) => {
+  await open(page, { widgets: [{ id: 'sample', type: 'stat', x: 0, y: 0, w: 3, h: 2, options: { metric: 'cpu' } }] });
+  await page.evaluate(() => { selWidget = 0; renderInspector(); });
+  await page.locator('#widget-panel-settings .custom-select-trigger').first().click();
+  await page.locator('.custom-select-menu:not([hidden]) .custom-select-option').filter({ hasText: 'GPU load' }).click();
+  await expect.poll(() => page.evaluate(() => cfg.pages[0].widgets[0].options.metric)).toBe('gpu');
+  await page.locator('#save').click();
+  await expect(page.locator('#save')).toBeDisabled();
+  await page.reload();
+  await expect(page.locator('#canvas .wb').first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => cfg.pages[0].widgets[0].options.metric)).toBe('gpu');
+  await page.evaluate(() => { selWidget = 0; renderInspector(); });
+  await expect(page.locator('#widget-panel-settings .custom-select-trigger').first()).toHaveText('GPU load');
+});
+
 test('the list, a drop on the canvas and the inspector work in the new layout', async ({ page }) => {
   await open(page, { height: 1500 });
   await page.locator('#palSearch').fill('note');

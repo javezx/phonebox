@@ -11,6 +11,13 @@ test('widget catalog and page icon choices render as inline SVGs', async ({ page
     unavailable: catalog.widgets.filter((widget) => !Object.hasOwn(ICONS, WIDGET_ICON_BY_TYPE[widget.type])).map((widget) => widget.type),
   }));
   expect(iconAudit).toEqual({ unmapped: [], unavailable: [] });
+  const pickerIconMismatches = await page.evaluate(() => catalog.widgets
+    .filter((widget) => {
+      const row = [...document.querySelectorAll('#palette .pal')].find((entry) => entry.dataset.type === widget.type);
+      return row?.querySelector('.pal-ico svg')?.dataset.icon !== widgetIconName(widget.type);
+    })
+    .map((widget) => widget.type));
+  expect(pickerIconMismatches).toEqual([]);
 
   const picker = page.locator('#peHead .icon-picker');
   const storedIcon = await page.evaluate(() => cfg.pages[selPage].icon);
@@ -22,6 +29,29 @@ test('widget catalog and page icon choices render as inline SVGs', async ({ page
   await laptop.click();
   await expect(picker.locator('.icon-picker-trigger > svg')).toHaveAttribute('data-icon', 'laptop');
   await expect.poll(() => page.evaluate(() => cfg.pages[selPage].icon)).toBe('laptop');
+});
+
+test('rich settings icons use the matched emoji and retain the unknown-icon fallback', async ({ page }) => {
+  await page.goto('/settings/#pages');
+  const result = await page.evaluate(() => {
+    const mapped = rich('⏲️ Timer');
+    const unknown = rich('🦄 Text');
+    return {
+      mapped: {
+        icon: mapped.querySelector('svg')?.dataset.icon,
+        margin: mapped.querySelector('svg')?.classList.contains('m'),
+        text: mapped.textContent,
+      },
+      unknown: {
+        icon: unknown.querySelector('svg')?.dataset.icon,
+        text: unknown.textContent,
+      },
+    };
+  });
+  expect(result).toEqual({
+    mapped: { icon: 'timer', margin: true, text: ' Timer' },
+    unknown: { icon: 'circle-dot', text: ' Text' },
+  });
 });
 
 test('the settings UI contains no emoji or pictograph outside user-typed values', async ({ page }) => {
